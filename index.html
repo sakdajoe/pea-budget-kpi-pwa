@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <link id="dynamic-manifest" rel="manifest" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
   <link id="favicon-icon" rel="icon" type="image/png" />
@@ -2453,11 +2454,43 @@
     updateUndoRedoButtons();
     syncFromSheet(false);
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialTab = urlParams.get('tab');
-    if (initialTab === 'entry') switchTab('main');
-    else if (initialTab === 'settings') switchTab('secondary');
-    else switchTab('dash');
+    const LIFF_ID = '2013019908-8MLurmTy';
+
+    (async function initLiffAndNavigation() {
+      const params = new URLSearchParams(window.location.search);
+      let targetTab = params.get('tab');
+      let targetCat = params.get('cat');
+
+      if (typeof liff !== 'undefined' && LIFF_ID) {
+        try {
+          await liff.init({ liffId: LIFF_ID });
+          const liffState = params.get('liff.state');
+          if (liffState) {
+            const rawQuery = liffState.startsWith('?')
+              ? liffState.slice(1)
+              : (liffState.indexOf('?') !== -1 ? liffState.split('?')[1] : '');
+            if (rawQuery) {
+              const innerParams = new URLSearchParams(rawQuery);
+              if (innerParams.get('tab')) targetTab = innerParams.get('tab');
+              if (innerParams.get('cat')) targetCat = innerParams.get('cat');
+            }
+          }
+        } catch (err) {
+          console.warn('LIFF init warning:', err);
+        }
+      }
+
+      if (targetCat && typeof window.jumpToCategory === 'function') {
+        const catNum = Number(targetCat);
+        if (catNum >= 1 && catNum <= 7) {
+          window.jumpToCategory(catNum);
+        }
+      }
+
+      if (targetTab === 'entry') switchTab('main');
+      else if (targetTab === 'settings') switchTab('secondary');
+      else switchTab('dash');
+    })();
 
     setInterval(() => {
       const prevVal = el.fiscalPeriod.value;
