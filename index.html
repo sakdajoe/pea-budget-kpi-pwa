@@ -277,13 +277,24 @@
     .mini-bar-bg { height: 9px; background: #E5D9E4; border-radius: 999px; overflow: hidden; }
     .mini-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
 
-    .over-acc-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .over-acc-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     .over-acc-table th {
-      text-align: left; padding: 8px 10px; background: #F5ECF4; color: var(--pea-purple); font-weight: 700;
-      border-bottom: 1.5px solid #DFC9DC;
+      text-align: left; padding: 7px 6px; background: #F5ECF4; color: var(--pea-purple); font-weight: 700;
+      border-bottom: 1.5px solid #DFC9DC; white-space: nowrap;
     }
-    .over-acc-table td { padding: 8px 10px; border-bottom: 1px solid #EFE5EE; vertical-align: middle; }
+    .over-acc-table td { padding: 6px 6px; border-bottom: 1px solid #EFE5EE; vertical-align: middle; line-height: 1.35; }
     .over-acc-table tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 600px) {
+      .over-acc-table { font-size: 0.7rem; }
+      .over-acc-table th, .over-acc-table td { padding: 5px 4px; }
+      .over-acc-table th:nth-child(5), .over-acc-table td:nth-child(5),
+      .over-acc-table th:nth-child(6), .over-acc-table td:nth-child(6) { display: none; }
+      .mobile-acc-sub { display: block; font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+    }
+    @media (min-width: 601px) {
+      .mobile-acc-sub { display: none; }
+    }
 
     .cat-cards {
       display: grid;
@@ -1828,16 +1839,22 @@
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#15803D;font-weight:600;padding:14px;">✅ ยอดเยี่ยม! ไม่มีรหัสบัญชีที่เกินงบประมาณหรืออยู่ในระดับ 1-3</td></tr>';
       } else {
         overAccountsList.sort((a, b) => b.pct - a.pct);
-        tbody.innerHTML = overAccountsList.map(item => `
+        tbody.innerHTML = overAccountsList.map(item => {
+          const pctText = item.pct > 900 ? 'เกินงบ (งบ 0)' : item.pct.toFixed(2) + '%';
+          return `
           <tr>
             <td><strong>${escapeHtml(item.code)}</strong></td>
-            <td>${escapeHtml(item.name)}</td>
-            <td style="text-align:right;">${formatMoney(item.budget)}</td>
-            <td style="text-align:right;color:${item.isOver ? '#B91C1C' : '#1E101D'};font-weight:700;">${formatMoney(item.spend)}</td>
-            <td style="text-align:right;font-weight:700;">${item.pct > 900 ? 'เกินงบ (งบ 0)' : item.pct.toFixed(2) + '%'}</td>
+            <td>
+              <div>${escapeHtml(item.name)}</div>
+              <span class="mobile-acc-sub">${escapeHtml(pctText)} • ${escapeHtml(item.lvl.short)}</span>
+            </td>
+            <td style="text-align:right;white-space:nowrap;">${formatMoney(item.budget)}</td>
+            <td style="text-align:right;white-space:nowrap;color:${item.isOver ? '#B91C1C' : '#1E101D'};font-weight:700;">${formatMoney(item.spend)}</td>
+            <td style="text-align:right;font-weight:700;">${escapeHtml(pctText)}</td>
             <td style="text-align:center;"><span class="kpi-pill lvl-${item.lvl.code}" style="font-size:0.7rem;padding:2px 8px;">${escapeHtml(item.lvl.short)}</span></td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
       }
 
       renderDashboardCharts(catSummaries);
