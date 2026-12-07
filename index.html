@@ -2616,23 +2616,37 @@
 
     const LIFF_ID = '2013019908-8MLurmTy';
 
+    function resolveLastParam(searchParams, key) {
+      if (!searchParams) return null;
+      const values = searchParams.getAll(key);
+      return values.length > 0 ? values[values.length - 1] : null;
+    }
+
     (async function initLiffAndNavigation() {
       const params = new URLSearchParams(window.location.search);
-      let targetTab = params.get('tab');
-      let targetCat = params.get('cat');
+      let targetTab = resolveLastParam(params, 'tab');
+      let targetCat = resolveLastParam(params, 'cat');
+      let hasExplicitTab = Boolean(targetTab);
 
       if (typeof liff !== 'undefined' && LIFF_ID) {
         try {
           await liff.init({ liffId: LIFF_ID });
-          const liffState = params.get('liff.state');
+          const liffState = resolveLastParam(params, 'liff.state');
           if (liffState) {
             const rawQuery = liffState.startsWith('?')
               ? liffState.slice(1)
               : (liffState.indexOf('?') !== -1 ? liffState.split('?')[1] : '');
             if (rawQuery) {
               const innerParams = new URLSearchParams(rawQuery);
-              if (innerParams.get('tab')) targetTab = innerParams.get('tab');
-              if (innerParams.get('cat')) targetCat = innerParams.get('cat');
+              const innerTab = resolveLastParam(innerParams, 'tab');
+              const innerCat = resolveLastParam(innerParams, 'cat');
+              if (innerTab) {
+                targetTab = innerTab;
+                hasExplicitTab = true;
+              }
+              if (innerCat) {
+                targetCat = innerCat;
+              }
             }
           }
         } catch (err) {
@@ -2640,16 +2654,20 @@
         }
       }
 
-      if (targetCat && typeof window.jumpToCategory === 'function') {
-        const catNum = Number(targetCat);
-        if (catNum >= 1 && catNum <= 7) {
-          window.jumpToCategory(catNum);
-        }
+      if (hasExplicitTab) {
+        if (targetTab === 'entry') switchTab('main');
+        else if (targetTab === 'settings') switchTab('secondary');
+        else switchTab('dash');
       }
 
-      if (targetTab === 'entry') switchTab('main');
-      else if (targetTab === 'settings') switchTab('secondary');
-      else switchTab('dash');
+      if (targetCat) {
+        const catNum = Number(targetCat);
+        if (catNum >= 1 && catNum <= 7 && typeof window.jumpToCategory === 'function') {
+          window.jumpToCategory(catNum);
+        }
+      } else if (!hasExplicitTab) {
+        switchTab('dash');
+      }
     })();
 
     setInterval(() => {
