@@ -15,8 +15,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <link id="dynamic-manifest" rel="manifest" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" />
-  <link id="favicon-icon" rel="icon" type="image/png" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261210-1" />
+  <link id="favicon-icon" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261210-1" />
   <style>
     :root {
       --pea-purple: #74045F;
@@ -1341,60 +1341,35 @@
     document.getElementById('btnDashToEntry').addEventListener('click', () => switchTab('entry'));
     document.getElementById('btnBackMain').addEventListener('click', () => switchTab('entry'));
 
-    function generatePeaIcon(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
-      bgGrad.addColorStop(0, '#8E0674');
-      bgGrad.addColorStop(0.55, '#74045F');
-      bgGrad.addColorStop(1, '#3D0232');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, size, size);
-      const pad = size * 0.075;
-      ctx.strokeStyle = '#C7911B';
-      ctx.lineWidth = Math.max(3, size * 0.028);
-      ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
-      const boltGrad = ctx.createLinearGradient(size * 0.25, size * 0.15, size * 0.75, size * 0.85);
-      boltGrad.addColorStop(0, '#FBE28A');
-      boltGrad.addColorStop(0.5, '#C7911B');
-      boltGrad.addColorStop(1, '#F3C64F');
-      ctx.fillStyle = boltGrad;
-      ctx.beginPath();
-      ctx.moveTo(size * 0.56, size * 0.15);
-      ctx.lineTo(size * 0.25, size * 0.55);
-      ctx.lineTo(size * 0.48, size * 0.55);
-      ctx.lineTo(size * 0.42, size * 0.85);
-      ctx.lineTo(size * 0.75, size * 0.44);
-      ctx.lineTo(size * 0.52, size * 0.44);
-      ctx.closePath();
-      ctx.fill();
-      return canvas.toDataURL('image/png');
-    }
+    function initPwa() {
+      const ver = '20261210-1';
+      const icon180Url = `./apple-touch-icon.png?v=${ver}`;
+      const icon192Url = `./icon-192.png?v=${ver}`;
+      const icon512Url = `./icon-512.png?v=${ver}`;
 
-    (function initPwa() {
-      const icon192 = generatePeaIcon(192);
-      const icon512 = generatePeaIcon(512);
-      document.getElementById('apple-touch-icon').href = icon192;
-      document.getElementById('favicon-icon').href = icon192;
+      const appleIconEl = document.getElementById('apple-touch-icon');
+      const favIconEl = document.getElementById('favicon-icon');
+      if (appleIconEl) appleIconEl.href = icon180Url;
+      if (favIconEl) favIconEl.href = icon192Url;
+
       const manifest = {
         name: 'ระบบบริหารงบประมาณและติดตามค่าใช้จ่ายควบคุมได้ 7 ประเภท | กฟภ.',
         short_name: 'ค่าใช้จ่าย 7 ประเภท',
         description: 'ระบบติดตามและบันทึกค่าใช้จ่ายควบคุมได้ 7 ประเภท กฟภ. แบบ Real-time',
-        start_url: location.href.split('#')[0],
+        start_url: './',
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#250520',
         theme_color: '#74045F',
         icons: [
-          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any' }
         ]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
+      const manifestEl = document.getElementById('dynamic-manifest');
+      if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
     })();
 
     let deferredPrompt = null;
