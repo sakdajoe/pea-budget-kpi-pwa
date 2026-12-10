@@ -1019,7 +1019,7 @@
           <div class="grid-2">
             <div class="field" style="margin-bottom: 0;">
               <label for="webAppUrl">Web App URL (Google Apps Script)</label>
-              <input type="url" id="webAppUrl" value="https://script.google.com/macros/s/AKfycbzEv5_vB0ykDaP8fTqPc0pXco5OtocvcVcLEGn-dpSzNUfuYmNUUd9r2wdYeZMxb4_zVg/exec" required />
+              <input type="url" id="webAppUrl" value="https://script.google.com/macros/s/AKfycbwrA-8-O6SMaKdsSB__VzzvZRLa5Edvd7BZ5Ao5c06rOpMKEQv4FmreUVaPFwJrt_Po7A/exec" required />
             </div>
             <div class="field" style="margin-bottom: 0;">
               <label for="apiKey">API Secret Key</label>
@@ -1054,7 +1054,7 @@
             <button type="button" class="btn-ghost" id="btnTestBroadcast">🚨 ทดสอบแจ้งเตือน (ระดับ 2)</button>
           </div>
 
-          <div class="hint">ระบบบันทึกค่าการเชื่อมต่อ ข้อมูลยอดเบิกจ่ายในเครื่อง และประวัติไว้ใน Local Storage อัตโนมัติ</div>
+          <div class="hint">ระบบบันทึกค่าการเชื่อมต่อ อัปเดต Web App URL ตามเวอร์ชันล่าสุดอัตโนมัติ และเก็บข้อมูลยอดเบิกจ่ายและประวัติไว้ใน Local Storage</div>
         </div>
       </section>
 
@@ -1096,6 +1096,9 @@
   </div>
 
   <script>
+    const LATEST_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwrA-8-O6SMaKdsSB__VzzvZRLa5Edvd7BZ5Ao5c06rOpMKEQv4FmreUVaPFwJrt_Po7A/exec';
+    const APP_WEB_APP_URL_VERSION = '2026-12-10-v1';
+
     const INITIAL_CATEGORIES = [
       {
         id: 1,
@@ -2207,10 +2210,20 @@
         (catTotals.over ? '• <span style="color:#FCA5A5;font-weight:700;">⚠️ หมวดนี้เกินงบประมาณ</span>' : '');
     }
 
-    function saveConfig() {
+    function saveConfig(isManualUrlEdit = false) {
       try {
+        const currentUrl = el.webAppUrl.value.trim();
+        let prevCfg = {};
+        try { prevCfg = JSON.parse(localStorage.getItem(STORAGE_CFG) || '{}'); } catch (_) {}
+
+        const customUrl = isManualUrlEdit
+          ? (currentUrl !== LATEST_WEB_APP_URL ? currentUrl : '')
+          : (prevCfg.urlVersion === APP_WEB_APP_URL_VERSION ? (prevCfg.customWebAppUrl || '') : '');
+
         localStorage.setItem(STORAGE_CFG, JSON.stringify({
-          webAppUrl: el.webAppUrl.value.trim(),
+          webAppUrl: currentUrl || LATEST_WEB_APP_URL,
+          customWebAppUrl: customUrl,
+          urlVersion: APP_WEB_APP_URL_VERSION,
           apiKey: el.apiKey.value.trim(),
           broadcastEnabled: el.broadcastEnabled.checked
         }));
@@ -2218,14 +2231,33 @@
     }
 
     function loadConfig() {
+      let urlWasAutoUpdated = false;
       try {
         const raw = localStorage.getItem(STORAGE_CFG);
-        if (!raw) return;
+        if (!raw) {
+          el.webAppUrl.value = LATEST_WEB_APP_URL;
+          saveConfig(false);
+          return false;
+        }
         const cfg = JSON.parse(raw);
-        if (cfg.webAppUrl) el.webAppUrl.value = cfg.webAppUrl;
         if (cfg.apiKey) el.apiKey.value = cfg.apiKey;
         if (typeof cfg.broadcastEnabled === 'boolean') el.broadcastEnabled.checked = cfg.broadcastEnabled;
-      } catch (_) {}
+
+        const savedVersion = cfg.urlVersion || '';
+        if (savedVersion !== APP_WEB_APP_URL_VERSION) {
+          el.webAppUrl.value = LATEST_WEB_APP_URL;
+          urlWasAutoUpdated = Boolean(cfg.webAppUrl && cfg.webAppUrl.trim() !== LATEST_WEB_APP_URL);
+          saveConfig(false);
+        } else if (cfg.customWebAppUrl && cfg.customWebAppUrl.trim()) {
+          el.webAppUrl.value = cfg.customWebAppUrl.trim();
+        } else {
+          el.webAppUrl.value = LATEST_WEB_APP_URL;
+          saveConfig(false);
+        }
+      } catch (_) {
+        el.webAppUrl.value = LATEST_WEB_APP_URL;
+      }
+      return urlWasAutoUpdated;
     }
 
     function renderHistory() {
@@ -2309,9 +2341,9 @@
       recordFormChange();
     });
 
-    el.webAppUrl.addEventListener('change', saveConfig);
-    el.apiKey.addEventListener('change', saveConfig);
-    el.broadcastEnabled.addEventListener('change', saveConfig);
+    el.webAppUrl.addEventListener('change', () => saveConfig(true));
+    el.apiKey.addEventListener('change', () => saveConfig(false));
+    el.broadcastEnabled.addEventListener('change', () => saveConfig(false));
 
     el.btnReset.addEventListener('click', () => {
       el.accountSearchInput.value = '';
@@ -2500,7 +2532,7 @@
 
     el.form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      saveConfig();
+      saveConfig(false);
       if (!navigator.onLine) {
         showResult('err', 'ขณะนี้อุปกรณ์ออฟไลน์ กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่งข้อมูล');
         return;
@@ -2683,7 +2715,7 @@
 
     document.getElementById('btnRefreshDash').addEventListener('click', () => syncFromSheet(true));
 
-    loadConfig();
+    const wasUrlAutoUpdated = loadConfig();
     applyRealFiscalPeriod();
     populateCategorySelect(1);
     populateAccountSelect(1, null);
@@ -2693,6 +2725,10 @@
     updatePreview();
     renderFullDashboard();
     updateUndoRedoButtons();
+    if (wasUrlAutoUpdated) {
+      const syncEl = document.getElementById('dashLastSync');
+      if (syncEl) syncEl.textContent = 'อัปเดต Web App URL เป็นเวอร์ชันล่าสุดอัตโนมัติแล้ว';
+    }
     syncFromSheet(false);
 
     const LIFF_ID = '2013019908-8MLurmTy';
