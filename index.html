@@ -164,6 +164,17 @@
     .tab-panel.active { display: block; }
     @keyframes tabFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
+    .recorder-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #F8EEF6; border: 1.5px solid rgba(116, 4, 95, 0.22); border-radius: 14px;
+      padding: 10px 14px; margin-bottom: 14px;
+    }
+    .recorder-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; color: #2B0726; }
+    .recorder-role-pill {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: var(--pea-purple); color: var(--pea-gold-bright);
+    }
+
     .install-banner {
       display: none; background: linear-gradient(135deg, rgba(199, 145, 27, 0.22) 0%, rgba(116, 4, 95, 0.65) 100%);
       border: 1px solid var(--pea-gold-bright); border-radius: 16px; padding: 13px 16px; margin-bottom: 14px;
@@ -594,22 +605,17 @@
     }
 
     .lbl-pos {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  text-align: center;
-  line-height: 1.25;
-}
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      text-align: center;
+      line-height: 1.25;
+    }
 
-/* ย้ายเฉพาะข้อความ "ระดับ 1 (>108.333%)" ข้อความเดียว */
-#lblScaleL1 {
-  transform: translateX(-25%);
-}
-/* ย้ายเฉพาะข้อความ "ระดับ 2 (100.000%)" ข้อความเดียว */
-#lblScaleL2 {
-  transform: translateX(-45%);
-}
+    #lblScaleL1 { transform: translateX(-25%); }
+    #lblScaleL2 { transform: translateX(-45%); }
+
     @media (max-width: 780px) {
       .scale-single-track {
         height: auto;
@@ -623,9 +629,7 @@
         transform: none;
         text-align: left;
       }
-      .tick-mark {
-        display: none;
-      }
+      .tick-mark { display: none; }
     }
 
     .metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -694,6 +698,31 @@
       font-weight: 500;
     }
 
+    /* Login Modal */
+    .login-backdrop {
+      position: fixed; inset: 0; background: rgba(12, 2, 11, 0.84); backdrop-filter: blur(8px);
+      z-index: 9500; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .login-backdrop.show { display: flex; }
+    .login-modal {
+      width: 100%; max-width: 430px; border-radius: 22px; overflow: hidden;
+      background: #FFFFFF; border: 2px solid var(--pea-gold-bright);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+    .login-header {
+      background: linear-gradient(135deg, var(--pea-purple) 0%, var(--pea-purple-deep) 100%);
+      color: #FFFFFF; padding: 18px 20px;
+    }
+    .login-header .tag {
+      display: inline-block; font-size: 0.68rem; font-weight: 700; color: var(--pea-gold-bright);
+      background: rgba(199, 145, 27, 0.22); border: 1px solid rgba(243, 198, 79, 0.4);
+      padding: 2px 9px; border-radius: 999px; margin-bottom: 4px;
+    }
+    .login-header h3 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .login-header p { margin: 4px 0 0; font-size: 0.78rem; color: rgba(255, 255, 255, 0.85); }
+    .login-body { padding: 20px; }
+
+    /* Broadcast Modal */
     .broadcast-backdrop {
       position: fixed; inset: 0; background: rgba(12, 2, 11, 0.82); backdrop-filter: blur(8px);
       z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
@@ -765,7 +794,7 @@
       </button>
     </nav>
 
-    <!-- TAB 1: REAL-TIME KPI DASHBOARD -->
+    <!-- TAB 1: REAL-TIME KPI DASHBOARD (เปิดดูได้ฟรี) -->
     <section class="tab-panel active" id="panelDash" role="tabpanel" aria-labelledby="tabDashBtn">
       <div class="dash-toolbar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -921,12 +950,25 @@
       </div>
     </section>
 
-    <!-- TAB 2: EXPENSE ENTRY FORM -->
+    <!-- TAB 2: EXPENSE ENTRY FORM (ต้องล็อกอิน User & Password ก่อนเข้าบันทึก) -->
     <main class="tab-panel" id="panelMain" role="tabpanel" aria-labelledby="tabMainBtn">
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">บันทึกรายการค่าใช้จ่ายควบคุมได้ 7 ประเภท</h2>
           <button type="button" class="btn-ghost" id="btnGoDash">📊 ดูแดชบอร์ด KPI →</button>
+        </div>
+
+        <!-- แถบแสดงตัวตนผู้บันทึกที่ได้รับสิทธิ -->
+        <div class="recorder-bar" id="recorderBar">
+          <div class="recorder-meta">
+            <span>🔐 ผู้บันทึก:</span>
+            <strong id="recorderDisplayName">ยังไม่ได้เข้าสู่ระบบ</strong>
+            <span class="recorder-role-pill" id="recorderRoleBadge">ต้องได้รับอนุญาต</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" id="btnOpenLoginModal">🔑 เข้าสู่ระบบผู้บันทึก</button>
+            <button type="button" class="btn-ghost" id="btnLogoutRecorder" style="display:none;">🚪 ออกจากระบบ</button>
+          </div>
         </div>
 
         <label style="margin-bottom: 8px;">1. เลือกหมวดค่าใช้จ่ายควบคุมได้ (หมวดที่ 1–7)</label>
@@ -1169,6 +1211,32 @@
     </div>
   </div>
 
+  <!-- โมดัลเข้าสู่ระบบสำหรับผู้บันทึกเบิกจ่าย -->
+  <div class="login-backdrop" id="loginBackdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="login-modal">
+      <div class="login-header">
+        <span class="tag">RECORDER AUTHENTICATION • K053</span>
+        <h3 id="loginModalTitle">เข้าสู่ระบบผู้บันทึกเบิกจ่าย</h3>
+        <p>กรอก User และ Password ที่ได้รับสิทธิอนุญาตก่อนเข้าบันทึกข้อมูล (ดูแดชบอร์ด KPI ได้ฟรี)</p>
+      </div>
+      <form class="login-body" id="loginForm">
+        <div class="field">
+          <label for="loginUsername">ชื่อผู้ใช้งาน (User)</label>
+          <input type="text" id="loginUsername" placeholder="กรอก User ของผู้บันทึก" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">รหัสผ่าน (Password)</label>
+          <input type="password" id="loginPassword" placeholder="กรอก Password" autocomplete="current-password" required />
+        </div>
+        <div id="loginErrorBox" style="display:none;margin-bottom:12px;" class="alert err"></div>
+        <div class="actions" style="margin-top:4px;">
+          <button type="submit" class="btn-submit" id="btnLoginSubmit" style="min-width:150px;">🔓 ยืนยันตัวตน</button>
+          <button type="button" class="btn-outline" id="btnLoginCancel">กลับหน้าแดชบอร์ด</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ป๊อปอัปแจ้งเตือน Broadcast -->
   <div class="broadcast-backdrop" id="broadcastBackdrop" role="dialog" aria-modal="true" aria-labelledby="broadcastTitle">
     <div class="broadcast-modal">
@@ -1311,6 +1379,7 @@
     const STORAGE_SHEET_UNDO = 'pea_7cat_sheet_undo_v1';
     const STORAGE_SHEET_REDO = 'pea_7cat_sheet_redo_v1';
     const STORAGE_THRESHOLDS = 'pea_7cat_thresholds_v1';
+    const STORAGE_AUTH = 'pea_7cat_auth_session_v1';
 
     const DEFAULT_KPI_THRESHOLDS = {
       L5_MAX: 75.000,
@@ -1320,7 +1389,111 @@
       L1_MAX: 108.333
     };
 
-    // ตัดทศนิยมตำแหน่งที่ 3 โดยไม่ปัดขึ้นหรือปัดลง
+    /* ========================================================================
+     * RECORDER AUTHENTICATION STATE
+     * ======================================================================== */
+    let recorderAuth = loadRecorderAuth();
+    let pendingTargetTabAfterLogin = null;
+
+    function loadRecorderAuth() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_AUTH) || localStorage.getItem(STORAGE_AUTH);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.sessionToken || !parsed.user || !parsed.expiresAt) return null;
+        if (Date.now() > Number(parsed.expiresAt)) {
+          clearRecorderAuth();
+          return null;
+        }
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveRecorderAuth(authObj) {
+      recorderAuth = authObj;
+      try {
+        const serialized = JSON.stringify(authObj);
+        sessionStorage.setItem(STORAGE_AUTH, serialized);
+        localStorage.setItem(STORAGE_AUTH, serialized);
+      } catch (_) {}
+      updateRecorderUI();
+    }
+
+    function clearRecorderAuth() {
+      recorderAuth = null;
+      try {
+        sessionStorage.removeItem(STORAGE_AUTH);
+        localStorage.removeItem(STORAGE_AUTH);
+      } catch (_) {}
+      updateRecorderUI();
+    }
+
+    function isRecorderAuthorized() {
+      if (!recorderAuth || !recorderAuth.sessionToken || !recorderAuth.user) return false;
+      if (Date.now() > Number(recorderAuth.expiresAt || 0)) {
+        clearRecorderAuth();
+        return false;
+      }
+      return true;
+    }
+
+    function getRecorderLabel() {
+      if (!isRecorderAuthorized()) return '';
+      const u = recorderAuth.user;
+      const name = String(u.fullName || '').trim();
+      const user = String(u.username || '').trim();
+      if (name && user && name !== user) return `${name} (${user})`;
+      return name || user || '';
+    }
+
+    function updateRecorderUI() {
+      const nameEl = document.getElementById('recorderDisplayName');
+      const roleEl = document.getElementById('recorderRoleBadge');
+      const btnOpen = document.getElementById('btnOpenLoginModal');
+      const btnLogout = document.getElementById('btnLogoutRecorder');
+
+      if (!nameEl || !roleEl || !btnOpen || !btnLogout) return;
+
+      if (isRecorderAuthorized()) {
+        const u = recorderAuth.user;
+        nameEl.textContent = getRecorderLabel();
+        roleEl.textContent = u.role === 'admin' ? 'ได้รับอนุญาต • ผู้ดูแล' : 'ได้รับอนุญาต • บันทึกได้ทุกหมวด';
+        btnOpen.style.display = 'none';
+        btnLogout.style.display = 'inline-block';
+      } else {
+        nameEl.textContent = 'ยังไม่ได้เข้าสู่ระบบ';
+        roleEl.textContent = 'ต้องได้รับอนุญาตก่อนบันทึก';
+        btnOpen.style.display = 'inline-block';
+        btnLogout.style.display = 'none';
+      }
+    }
+
+    function openLoginModal(targetTabAfterSuccess = 'entry') {
+      pendingTargetTabAfterLogin = targetTabAfterSuccess;
+      const errBox = document.getElementById('loginErrorBox');
+      if (errBox) {
+        errBox.style.display = 'none';
+        errBox.textContent = '';
+      }
+      const passEl = document.getElementById('loginPassword');
+      if (passEl) passEl.value = '';
+      document.getElementById('loginBackdrop').classList.add('show');
+      setTimeout(() => {
+        const uEl = document.getElementById('loginUsername');
+        if (uEl) uEl.focus();
+      }, 60);
+    }
+
+    function closeLoginModal(fallbackToDash = false) {
+      document.getElementById('loginBackdrop').classList.remove('show');
+      pendingTargetTabAfterLogin = null;
+      if (fallbackToDash && !isRecorderAuthorized()) {
+        activateTabDomOnly('dash');
+      }
+    }
+
     function truncate3(num) {
       const n = Number(num);
       if (!Number.isFinite(n)) return 0;
@@ -1477,10 +1650,9 @@
     const panelMain = document.getElementById('panelMain');
     const panelSecondary = document.getElementById('panelSecondary');
 
-    function switchTab(targetTab) {
-      const normalized = String(targetTab || 'dash').toLowerCase();
-      const isMain = normalized === 'main' || normalized === 'entry' || normalized === 'record';
-      const isSec = normalized === 'secondary' || normalized === 'settings' || normalized === 'history';
+    function activateTabDomOnly(normalized) {
+      const isMain = normalized === 'entry';
+      const isSec = normalized === 'settings';
       const isDash = !isMain && !isSec;
 
       tabDashBtn.classList.toggle('active', isDash);
@@ -1496,7 +1668,24 @@
       panelSecondary.classList.toggle('active', isSec);
 
       if (isDash) renderFullDashboard();
+      if (isMain) updateRecorderUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(targetTab) {
+      const normalizedRaw = String(targetTab || 'dash').toLowerCase();
+      const normalized = (normalizedRaw === 'main' || normalizedRaw === 'entry' || normalizedRaw === 'record')
+        ? 'entry'
+        : ((normalizedRaw === 'secondary' || normalizedRaw === 'settings' || normalizedRaw === 'history') ? 'settings' : 'dash');
+
+      // แท็บแดชบอร์ดดูได้ฟรี แต่ถ้าจะเข้า "บันทึกเบิกจ่าย" ต้องล็อกอินและได้รับสิทธิก่อน
+      if (normalized === 'entry' && !isRecorderAuthorized()) {
+        activateTabDomOnly('dash');
+        openLoginModal('entry');
+        return;
+      }
+
+      activateTabDomOnly(normalized);
     }
 
     tabDashBtn.addEventListener('click', () => switchTab('dash'));
@@ -1505,6 +1694,83 @@
     document.getElementById('btnGoDash').addEventListener('click', () => switchTab('dash'));
     document.getElementById('btnDashToEntry').addEventListener('click', () => switchTab('entry'));
     document.getElementById('btnBackMain').addEventListener('click', () => switchTab('entry'));
+
+    document.getElementById('btnOpenLoginModal').addEventListener('click', () => openLoginModal('entry'));
+    document.getElementById('btnLoginCancel').addEventListener('click', () => closeLoginModal(true));
+    document.getElementById('btnLogoutRecorder').addEventListener('click', async () => {
+      const token = recorderAuth && recorderAuth.sessionToken;
+      clearRecorderAuth();
+      if (token && navigator.onLine) {
+        try {
+          await fetch(document.getElementById('webAppUrl').value.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              apiKey: document.getElementById('apiKey').value.trim(),
+              action: 'logout',
+              sessionToken: token
+            }),
+            redirect: 'follow'
+          });
+        } catch (_) {}
+      }
+      switchTab('dash');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uVal = document.getElementById('loginUsername').value.trim();
+      const pVal = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginErrorBox');
+      const btnLogin = document.getElementById('btnLoginSubmit');
+
+      if (!navigator.onLine) {
+        errBox.style.display = 'block';
+        errBox.textContent = 'ขณะนี้อุปกรณ์ออฟไลน์ กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อตรวจสอบสิทธิผู้บันทึก';
+        return;
+      }
+
+      btnLogin.disabled = true;
+      btnLogin.textContent = 'กำลังตรวจสอบสิทธิ...';
+      errBox.style.display = 'none';
+
+      try {
+        const res = await fetch(document.getElementById('webAppUrl').value.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            apiKey: document.getElementById('apiKey').value.trim(),
+            action: 'login',
+            username: uVal,
+            password: pVal
+          }),
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
+
+        if (data.status === 'success' && data.sessionToken && data.user) {
+          saveRecorderAuth({
+            sessionToken: data.sessionToken,
+            expiresAt: data.expiresAt || (Date.now() + 8 * 3600 * 1000),
+            user: data.user
+          });
+          const nextTab = pendingTargetTabAfterLogin || 'entry';
+          document.getElementById('loginBackdrop').classList.remove('show');
+          pendingTargetTabAfterLogin = null;
+          activateTabDomOnly(nextTab);
+        } else {
+          errBox.style.display = 'block';
+          errBox.textContent = data.message || 'ไม่สามารถเข้าสู่ระบบได้';
+        }
+      } catch (err) {
+        errBox.style.display = 'block';
+        errBox.textContent = 'เกิดข้อผิดพลาดในการยืนยันตัวตน: ' + err.message;
+      } finally {
+        btnLogin.disabled = false;
+        btnLogin.textContent = '🔓 ยืนยันตัวตน';
+      }
+    });
 
     function initPwa() {
       const ver = '20261210-1';
@@ -1634,6 +1900,7 @@
         <div><strong>หมวดที่ ${escapeHtml(data.categoryId || '-')}:</strong> ${escapeHtml(data.categoryName || '')}</div>
         <div><strong>รหัสบัญชี:</strong> ${escapeHtml(data.accountCode)} - ${escapeHtml(data.accountName || '')}</div>
         <div><strong>รอบงบประมาณ:</strong> ${escapeHtml(data.fiscalPeriod)}</div>
+        ${data.recorderLabel ? `<div><strong>ผู้บันทึก:</strong> ${escapeHtml(data.recorderLabel)}</div>` : ''}
         <div><strong>ยอดใช้ไปสะสมใหม่:</strong> ${escapeHtml(data.newSpendText)} (สัดส่วน ${escapeHtml(data.usagePctText)})</div>
         <div><strong>สถานะ:</strong> ${data.levelChanged ? `เปลี่ยนจาก ${escapeHtml(data.oldLabel)} เป็น ` : 'อยู่ในเกณฑ์ '}<strong>${escapeHtml(data.newLabel)}</strong> ${data.overFlag ? '• <span style="color:#B91C1C;font-weight:700;">เกินงบประมาณ</span>' : ''}</div>
       `;
@@ -1683,6 +1950,7 @@
         accountCode: '53032010',
         accountName: 'ค่าใช้บริการโทรศัพท์ (ควบคุมไม่ได้)',
         fiscalPeriod: getCurrentRealFiscalPeriod().text,
+        recorderLabel: getRecorderLabel() || 'ทดสอบระบบ',
         oldLevel: 4,
         newLevel: 2,
         levelChanged: true,
@@ -1964,611 +2232,717 @@
       const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
 
       if (p <= t.L5_MAX) {
-        return {
-          code: 5,
-          score: 5.000,
-          scoreText: '5',
-          short: 'ระดับ 5',
-          label: 'ระดับ 5 (ดีมาก)',
-          color: '#22C55E'
-        };
+        return { code: 5, score: 5.000, scoreText: '5', short: 'ระดับ 5', label: 'ระดับ 5 (ดีมาก)', color: '#22C55E' };
       }
       if (p <= t.L4_MAX) {
-        const rawScore = 5.0 - ((p - t.L5_MAX) / (t.L4_MAX - t.L5_MAX)) * 1.0;
-        const score = truncate3(rawScore);
+        const score = truncate3(5.0 - ((p - t.L5_MAX) / (t.L4_MAX - t.L5_MAX)) * 1.0);
         const scoreText = score.toFixed(3);
-        return {
-          code: 4,
-          score,
-          scoreText,
-          short: `ระดับ ${scoreText}`,
-          label: `ระดับ ${scoreText} (ดี)`,
-          color: '#3B82F6'
-        };
+        return { code: 4, score, scoreText, short: `ระดับ ${scoreText}`, label: `ระดับ ${scoreText} (ดี)`, color: '#3B82F6' };
       }
       if (p <= t.L3_MAX) {
-        const rawScore = 4.0 - ((p - t.L4_MAX) / (t.L3_MAX - t.L4_MAX)) * 1.0;
-        const score = truncate3(rawScore);
+        const score = truncate3(4.0 - ((p - t.L4_MAX) / (t.L3_MAX - t.L4_MAX)) * 1.0);
         const scoreText = score.toFixed(3);
-        return {
-          code: 3,
-          score,
-          scoreText,
-          short: `ระดับ ${scoreText}`,
-          label: `ระดับ ${scoreText} (ปกติ)`,
-          color: '#FACC15'
-        };
+        return { code: 3, score, scoreText, short: `ระดับ ${scoreText}`, label: `ระดับ ${scoreText} (ปกติ)`, color: '#EAB308' };
       }
       if (p <= t.L2_MAX) {
-        const rawScore = 3.0 - ((p - t.L3_MAX) / (t.L2_MAX - t.L3_MAX)) * 1.0;
-        const score = truncate3(rawScore);
+        const score = truncate3(3.0 - ((p - t.L3_MAX) / (t.L2_MAX - t.L3_MAX)) * 1.0);
         const scoreText = score.toFixed(3);
-        return {
-          code: 2,
-          score,
-          scoreText,
-          short: `ระดับ ${scoreText}`,
-          label: `ระดับ ${scoreText} (ต่ำ)`,
-          color: '#F97316'
-        };
+        return { code: 2, score, scoreText, short: `ระดับ ${scoreText}`, label: `ระดับ ${scoreText} (ต่ำ)`, color: '#F97316' };
       }
       if (p <= t.L1_MAX) {
-        const rawScore = 2.0 - ((p - t.L2_MAX) / (t.L1_MAX - t.L2_MAX)) * 1.0;
-        const score = truncate3(rawScore);
+        const score = truncate3(2.0 - ((p - t.L2_MAX) / (t.L1_MAX - t.L2_MAX)) * 1.0);
         const scoreText = score.toFixed(3);
-        return {
-          code: 1,
-          score,
-          scoreText,
-          short: `ระดับ ${scoreText}`,
-          label: `ระดับ ${scoreText} (ต่ำมาก)`,
-          color: '#EF4444'
-        };
+        return { code: 1, score, scoreText, short: `ระดับ ${scoreText}`, label: `ระดับ ${scoreText} (ต่ำมาก)`, color: '#EF4444' };
       }
-      return {
-        code: 1,
-        score: 1.000,
-        scoreText: '1.000',
-        short: 'ระดับ 1.000',
-        label: 'ระดับ 1.000 (ต่ำมาก)',
-        color: '#EF4444'
-      };
+      return { code: 1, score: 1.000, scoreText: '1.000', short: 'ระดับ 1.000', label: 'ระดับ 1.000 (ต่ำมาก)', color: '#EF4444' };
     }
 
-    const SCALE_STOPS = {
-      posL5: 34,
-      posL4: 47,
-      posL3: 60,
-      posL2: 72,
-      posL1: 83
-    };
+    function applyKpiScaleVisuals() {
+      const t = sanitizeThresholds(kpiThresholds);
+      kpiThresholds = t;
 
-    function computeProgressBarWidth(pct) {
-      const p = Math.max(0, truncate3(pct));
+      const posL5 = 34;
+      const posL4 = 47;
+      const posL3 = 60;
+      const posL2 = 72;
+      const posL1 = 83;
+
+      const ticks = [
+        { id: 'tickL5', pos: posL5, title: `ระดับ 5 (≤${formatThresholdPct(t.L5_MAX, true)})` },
+        { id: 'tickL4', pos: posL4, title: `ระดับ 4 (${formatThresholdPct(t.L4_MAX, true)})` },
+        { id: 'tickL3', pos: posL3, title: `ระดับ 3 (${formatThresholdPct(t.L3_MAX, true)})` },
+        { id: 'tickL2', pos: posL2, title: `ระดับ 2 (${formatThresholdPct(t.L2_MAX, true)})` },
+        { id: 'tickL1', pos: posL1, title: `ระดับ 1 (>${formatThresholdPct(t.L1_MAX, true)})` }
+      ];
+      ticks.forEach(item => {
+        const node = document.getElementById(item.id);
+        if (node) {
+          node.style.left = `${item.pos}%`;
+          node.title = item.title;
+        }
+      });
+
+      const lbl5 = document.getElementById('lblScaleL5');
+      const lbl4 = document.getElementById('lblScaleL4');
+      const lbl3 = document.getElementById('lblScaleL3');
+      const lbl2 = document.getElementById('lblScaleL2');
+      const lbl1 = document.getElementById('lblScaleL1');
+
+      if (lbl5) { lbl5.style.left = `${posL5}%`; lbl5.textContent = `ระดับ 5 (≤${formatThresholdPct(t.L5_MAX, false)})`; }
+      if (lbl4) { lbl4.style.left = `${posL4}%`; lbl4.textContent = `ระดับ 4 (${formatThresholdPct(t.L4_MAX, false)})`; }
+      if (lbl3) { lbl3.style.left = `${posL3}%`; lbl3.textContent = `ระดับ 3 (${formatThresholdPct(t.L3_MAX, false)})`; }
+      if (lbl2) { lbl2.style.left = `${posL2}%`; lbl2.textContent = `ระดับ 2 (${formatThresholdPct(t.L2_MAX, false)})`; }
+      if (lbl1) { lbl1.style.left = `${posL1}%`; lbl1.textContent = `ระดับ 1 (>${formatThresholdPct(t.L1_MAX, false)})`; }
+
+      const i5 = document.getElementById('thL5Input');
+      const i4 = document.getElementById('thL4Input');
+      const i3 = document.getElementById('thL3Input');
+      const i2 = document.getElementById('thL2Input');
+      const i1 = document.getElementById('thL1Input');
+      if (i5 && document.activeElement !== i5) i5.value = t.L5_MAX.toFixed(3);
+      if (i4 && document.activeElement !== i4) i4.value = t.L4_MAX.toFixed(3);
+      if (i3 && document.activeElement !== i3) i3.value = t.L3_MAX.toFixed(3);
+      if (i2 && document.activeElement !== i2) i2.value = t.L2_MAX.toFixed(3);
+      if (i1 && document.activeElement !== i1) i1.value = t.L1_MAX.toFixed(3);
+
+      const p5 = document.getElementById('thPreviewL5');
+      const p4 = document.getElementById('thPreviewL4');
+      const p3 = document.getElementById('thPreviewL3');
+      const p2 = document.getElementById('thPreviewL2');
+      const p1 = document.getElementById('thPreviewL1');
+      if (p5) p5.textContent = `≤ ${t.L5_MAX.toFixed(3)}% ได้ระดับ 5.000 (ดีมาก) เสมอ`;
+      if (p4) p4.textContent = `> ${t.L5_MAX.toFixed(3)}% – ${t.L4_MAX.toFixed(3)}% คิดสัดส่วน 4.999 → 4.000`;
+      if (p3) p3.textContent = `> ${t.L4_MAX.toFixed(3)}% – ${t.L3_MAX.toFixed(3)}% คิดสัดส่วน 3.999 → 3.000`;
+      if (p2) p2.textContent = `> ${t.L3_MAX.toFixed(3)}% – ${t.L2_MAX.toFixed(3)}% คิดสัดส่วน 2.999 → 2.000`;
+      if (p1) p1.textContent = `> ${t.L2_MAX.toFixed(3)}% – ${t.L1_MAX.toFixed(3)}% คิดสัดส่วน 1.999 → 1.000 | เกิน ${t.L1_MAX.toFixed(3)}% ได้ระดับ 1.000 เสมอ`;
+    }
+
+    function pctToGaugeVisualPercent(pct) {
+      const p = truncate3(pct);
       const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
-      const st = SCALE_STOPS;
-
+      if (p <= 0) return 0;
       if (p <= t.L5_MAX) {
-        return t.L5_MAX > 0 ? (p / t.L5_MAX) * st.posL5 : 0;
+        return Math.min(34, (p / Math.max(0.001, t.L5_MAX)) * 34);
       }
       if (p <= t.L4_MAX) {
-        return st.posL5 + ((p - t.L5_MAX) / (t.L4_MAX - t.L5_MAX)) * (st.posL4 - st.posL5);
+        const ratio = (p - t.L5_MAX) / Math.max(0.001, (t.L4_MAX - t.L5_MAX));
+        return 34 + ratio * 13;
       }
       if (p <= t.L3_MAX) {
-        return st.posL4 + ((p - t.L4_MAX) / (t.L3_MAX - t.L4_MAX)) * (st.posL3 - st.posL4);
+        const ratio = (p - t.L4_MAX) / Math.max(0.001, (t.L3_MAX - t.L4_MAX));
+        return 47 + ratio * 13;
       }
       if (p <= t.L2_MAX) {
-        return st.posL3 + ((p - t.L3_MAX) / (t.L2_MAX - t.L3_MAX)) * (st.posL2 - st.posL3);
+        const ratio = (p - t.L3_MAX) / Math.max(0.001, (t.L2_MAX - t.L3_MAX));
+        return 60 + ratio * 12;
       }
       if (p <= t.L1_MAX) {
-        return st.posL2 + ((p - t.L2_MAX) / (t.L1_MAX - t.L2_MAX)) * (st.posL1 - st.posL2);
+        const ratio = (p - t.L2_MAX) / Math.max(0.001, (t.L1_MAX - t.L2_MAX));
+        return 72 + ratio * 11;
       }
-      const overflowSpan = Math.max(8, t.L1_MAX - t.L2_MAX);
-      return Math.min(100, st.posL1 + ((p - t.L1_MAX) / overflowSpan) * (100 - st.posL1));
-    }
-
-    function syncProgressBarScaleUI() {
-      const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
-      const st = SCALE_STOPS;
-
-      const tickL5 = document.getElementById('tickL5');
-      const tickL4 = document.getElementById('tickL4');
-      const tickL3 = document.getElementById('tickL3');
-      const tickL2 = document.getElementById('tickL2');
-      const tickL1 = document.getElementById('tickL1');
-
-      const lblL5 = document.getElementById('lblScaleL5');
-      const lblL4 = document.getElementById('lblScaleL4');
-      const lblL3 = document.getElementById('lblScaleL3');
-      const lblL2 = document.getElementById('lblScaleL2');
-      const lblL1 = document.getElementById('lblScaleL1');
-
-      if (!tickL5 || !lblL5) return;
-
-      tickL5.style.left = st.posL5 + '%';
-      tickL4.style.left = st.posL4 + '%';
-      tickL3.style.left = st.posL3 + '%';
-      tickL2.style.left = st.posL2 + '%';
-      tickL1.style.left = st.posL1 + '%';
-
-      lblL5.style.left = st.posL5 + '%';
-      lblL5.textContent = `ระดับ 5 (≤${formatThresholdPct(t.L5_MAX, false)})`;
-
-      lblL4.style.left = st.posL4 + '%';
-      lblL4.textContent = `ระดับ 4 (${formatThresholdPct(t.L4_MAX, true)})`;
-
-      lblL3.style.left = st.posL3 + '%';
-      lblL3.textContent = `ระดับ 3 (${formatThresholdPct(t.L3_MAX, true)})`;
-
-      lblL2.style.left = st.posL2 + '%';
-      lblL2.textContent = `ระดับ 2 (${formatThresholdPct(t.L2_MAX, true)})`;
-
-      lblL1.style.left = st.posL1 + '%';
-      lblL1.textContent = `ระดับ 1 (>${formatThresholdPct(t.L1_MAX, true)})`;
+      return Math.min(100, 83 + Math.min(17, ((p - t.L1_MAX) / 25) * 17));
     }
 
     function getCategoryTotals(cat) {
-      const budget = cat.accounts.reduce((acc, a) => acc + normalizeNumber(a.budget, 0), 0);
-      const spend = cat.accounts.reduce((acc, a) => acc + normalizeNumber(a.spend, 0), 0);
-      const pct = budget > 0 ? truncate3((spend / budget) * 100) : (spend > 0 ? 999 : 0);
-      const over = budget > 0 ? (spend > budget) : (spend > 0);
-      return { budget, spend, pct, over, lvl: predictLevel(pct) };
-    }
-
-    function setGauge(arcId, needleId, pct, maxScale) {
-      const arc = document.getElementById(arcId);
-      const needle = document.getElementById(needleId);
-      if (!arc || !needle) return;
-      const clamped = Math.max(0, Math.min(maxScale, truncate3(pct)));
-      const ratio = clamped / maxScale;
-      const totalLen = 276.5;
-      arc.style.strokeDashoffset = String(totalLen * (1 - ratio));
-      const angle = -90 + ratio * 180;
-      needle.setAttribute('transform', `translate(110,108) rotate(${angle})`);
-    }
-
-    function renderFullDashboard() {
-      let grandBudget = 0;
-      let grandSpend = 0;
-      let totalAccounts = 0;
-      let overAccountsList = [];
-      let safeCatCount = 0;
-      let overCatCount = 0;
-
-      const catSummaries = categoriesState.map(cat => {
-        const t = getCategoryTotals(cat);
-        grandBudget += t.budget;
-        grandSpend += t.spend;
-        if (t.over) overCatCount++; else safeCatCount++;
-
-        cat.accounts.forEach(acc => {
-          totalAccounts++;
-          const b = normalizeNumber(acc.budget, 0);
-          const s = normalizeNumber(acc.spend, 0);
-          const p = b > 0 ? truncate3((s / b) * 100) : (s > 0 ? 999 : 0);
-          const isOver = (b > 0 && s > b) || (b <= 0 && s > 0);
-          const lvl = predictLevel(p);
-          if (isOver || lvl.code <= 3) {
-            overAccountsList.push({
-              catId: cat.id,
-              code: acc.code,
-              name: acc.name,
-              budget: b,
-              spend: s,
-              pct: p,
-              isOver,
-              lvl
-            });
-          }
-        });
-        return { cat, t };
+      let budget = 0;
+      let spend = 0;
+      let overCount = 0;
+      cat.accounts.forEach(a => {
+        const b = normalizeNumber(a.budget, 0);
+        const s = normalizeNumber(a.spend, 0);
+        budget += b;
+        spend += s;
+        if ((b > 0 && s > b) || (b <= 0 && s > 0)) overCount++;
       });
-
-      const overallPct = grandBudget > 0 ? truncate3((grandSpend / grandBudget) * 100) : 0;
-      const overallLvl = predictLevel(overallPct);
-      const remain = grandBudget - grandSpend;
-
-      setGauge('gaugeArc1', 'gaugeNeedle1', overallPct, Math.max(100, Math.ceil((kpiThresholds.L1_MAX || 108.333) * 1.1)));
-      document.getElementById('dashTotalPct').textContent = formatPctTrunc3(overallPct);
-      document.getElementById('dashTotalPct').style.color = overallLvl.color;
-      document.getElementById('dashSpendVsBudget').textContent = `ใช้ไป ${formatMoney(grandSpend)} / งบสะสม ${formatMoney(grandBudget)}`;
-      document.getElementById('dashKpiLevelText').textContent = overallLvl.label;
-
-      const remainBox = document.getElementById('dashRemainBox');
-      remainBox.className = 'stat-pill-box ' + (remain >= 0 ? 'green' : 'red');
-      document.getElementById('dashRemainText').textContent = formatMoney(remain);
-
-      const safeAccCount = totalAccounts - overAccountsList.filter(x => x.isOver).length;
-      const safePct = totalAccounts > 0 ? truncate3((safeAccCount / totalAccounts) * 100) : 100;
-      setGauge('gaugeArc2', 'gaugeNeedle2', safePct, 100);
-      document.getElementById('dashSafeRatio').textContent = `${safeAccCount} / ${totalAccounts}`;
-      const overOnlyCount = overAccountsList.filter(x => x.isOver).length;
-      document.getElementById('dashOverBadge').textContent = `เกินงบ ${overOnlyCount} บัญชี`;
-      document.getElementById('dashCatSafeCount').textContent = `${safeCatCount} / 7 หมวด`;
-      document.getElementById('dashCatOverCount').textContent = `${overCatCount} หมวด`;
-      document.getElementById('dashCatWarnBox').className = 'stat-pill-box ' + (overCatCount > 0 ? 'red' : 'amber');
-
-      document.getElementById('dashCategoryList').innerHTML = catSummaries.map(({ cat, t }) => {
-        const barW = Math.min(100, Math.max(2, t.pct));
-        const isHl = Number(activeHighlightCatId) === Number(cat.id) ? ' highlighted-cat' : '';
-        return `
-          <div class="dash-cat-row${isHl}" onclick="jumpToCategory(${Number(cat.id)})">
-            <div class="dash-cat-row-top">
-              <span class="dash-cat-name">หมวดที่ ${Number(cat.id)}: ${escapeHtml(cat.name)}</span>
-              <span class="kpi-pill lvl-${t.lvl.code}" style="font-size:0.74rem;padding:2px 10px;">
-                ${escapeHtml(t.lvl.label)}${t.over ? ' • ⚠️ เกินงบ' : ''}
-              </span>
-            </div>
-            <div class="mini-bar-bg">
-              <div class="mini-bar-fill" style="width:${barW}%;background:${t.lvl.color};"></div>
-            </div>
-            <div class="dash-cat-nums">
-              <span>งบสะสม: <strong>${formatMoney(t.budget)}</strong></span>
-              <span>ใช้จริง: <strong>${formatMoney(t.spend)}</strong></span>
-              <span>สัดส่วน: <strong style="color:${t.over ? '#B91C1C' : '#1E101D'};">${t.pct > 900 ? 'ไม่มีงบตั้งไว้' : formatPctTrunc3(t.pct)}</strong></span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      renderFilteredOverAccountsTable(overAccountsList);
-      renderDashboardCharts(catSummaries);
+      const pct = budget > 0 ? truncate3((spend / budget) * 100) : (spend > 0 ? 999 : 0);
+      const lvl = predictLevel(pct);
+      const isCatOver = (budget > 0 && spend > budget) || (budget <= 0 && spend > 0);
+      return { budget, spend, remaining: budget - spend, pct, lvl, overCount, isCatOver };
     }
 
-    let overAccountsCache = [];
+    function getAllAccountsFlat() {
+      const list = [];
+      categoriesState.forEach(cat => {
+        cat.accounts.forEach(acc => {
+          const budget = normalizeNumber(acc.budget, 0);
+          const spend = normalizeNumber(acc.spend, 0);
+          const pct = budget > 0 ? truncate3((spend / budget) * 100) : (spend > 0 ? 999 : 0);
+          const lvl = predictLevel(pct);
+          const isOver = (budget > 0 && spend > budget) || (budget <= 0 && spend > 0);
+          list.push({
+            catId: cat.id,
+            catName: cat.name,
+            code: acc.code,
+            name: acc.name,
+            budget,
+            spend,
+            remaining: budget - spend,
+            pct,
+            lvl,
+            isOver
+          });
+        });
+      });
+      return list;
+    }
+
+    function setGaugeNeedle(arcId, needleId, ratio01) {
+      const clamped = Math.max(0, Math.min(1, ratio01));
+      const totalLen = 276.5;
+      const arcEl = document.getElementById(arcId);
+      const needleEl = document.getElementById(needleId);
+      if (arcEl) {
+        arcEl.style.strokeDashoffset = String(totalLen * (1 - clamped));
+      }
+      if (needleEl) {
+        const angle = -90 + clamped * 180;
+        needleEl.setAttribute('transform', `translate(110,108) rotate(${angle.toFixed(1)})`);
+      }
+    }
+
     let overFilterMode = 'over_only';
     let overPageSize = 5;
     let overCurrentPage = 1;
 
-    window.goToOverPage = function(pageNum) {
-      overCurrentPage = Number(pageNum) || 1;
-      renderFilteredOverAccountsTable(overAccountsCache);
-      const cardEl = document.getElementById('overAccountsCard');
-      if (cardEl && window.innerWidth <= 680) {
-        cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    };
+    function getFilteredWatchAccounts() {
+      const allAccs = getAllAccountsFlat();
+      const filtered = allAccs.filter(a => {
+        if (activeHighlightCatId !== null && Number(a.catId) !== Number(activeHighlightCatId)) {
+          return false;
+        }
+        return overFilterMode === 'over_only' ? a.isOver : (a.isOver || a.lvl.code <= 3);
+      });
+      filtered.sort((a, b) => {
+        if (a.isOver !== b.isOver) return a.isOver ? -1 : 1;
+        return (b.spend - b.budget) - (a.spend - a.budget);
+      });
+      return filtered;
+    }
 
-    function renderFilteredOverAccountsTable(sourceList) {
-      overAccountsCache = Array.isArray(sourceList) ? sourceList : [];
+    function renderOverAccountsTable() {
       const tbody = document.getElementById('overAccountsBody');
-      const totalBadge = document.getElementById('overAccTotalBadge');
-      const pageBar = document.getElementById('overPageBar');
-      const pageInfo = document.getElementById('overPageInfo');
+      const badgeEl = document.getElementById('overAccTotalBadge');
+      const pageInfoEl = document.getElementById('overPageInfo');
       const pageNumsEl = document.getElementById('overPageNumbers');
       const btnPrev = document.getElementById('btnOverPrev');
       const btnNext = document.getElementById('btnOverNext');
 
-      const filtered = overFilterMode === 'over_only'
-        ? overAccountsCache.filter(x => x.isOver)
-        : overAccountsCache.slice();
-
-      filtered.sort((a, b) => (Number(b.isOver) - Number(a.isOver)) || (b.pct - a.pct));
-
-      if (totalBadge) {
-        const labelPrefix = overFilterMode === 'over_only' ? 'เกินงบ' : 'เฝ้าระวัง';
-        totalBadge.textContent = `${labelPrefix} ${filtered.length} บัญชี`;
+      const filtered = getFilteredWatchAccounts();
+      const totalItems = filtered.length;
+      const catSuffix = activeHighlightCatId !== null ? ` • หมวดที่ ${activeHighlightCatId}` : '';
+      if (badgeEl) {
+        badgeEl.textContent = `รวม ${totalItems} รายการ${catSuffix}`;
       }
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#15803D;font-weight:600;padding:14px;">✅ ไม่มีรหัสบัญชีที่ตรงตามตัวกรองที่เลือก</td></tr>';
-        if (pageBar) pageBar.style.display = 'none';
+      if (totalItems === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#15803D;font-weight:600;padding:14px;">✅ ไม่พบบัญชีที่เกินงบหรืออยู่ในกลุ่มเฝ้าระวัง${catSuffix}</td></tr>`;
+        if (pageInfoEl) pageInfoEl.textContent = 'หน้า 0 / 0';
+        if (pageNumsEl) pageNumsEl.innerHTML = '';
+        if (btnPrev) btnPrev.disabled = true;
+        if (btnNext) btnNext.disabled = true;
         return;
       }
 
-      const effectivePageSize = (overPageSize === 'all') ? filtered.length : Math.max(1, Number(overPageSize) || 5);
-      const totalPages = Math.max(1, Math.ceil(filtered.length / effectivePageSize));
+      const isShowAll = overPageSize === 'all';
+      const perPage = isShowAll ? totalItems : Math.max(1, Number(overPageSize) || 5);
+      const totalPages = isShowAll ? 1 : Math.max(1, Math.ceil(totalItems / perPage));
       if (overCurrentPage > totalPages) overCurrentPage = totalPages;
       if (overCurrentPage < 1) overCurrentPage = 1;
 
-      const startIdx = (overCurrentPage - 1) * effectivePageSize;
-      const endIdx = Math.min(filtered.length, startIdx + effectivePageSize);
-      const pageItems = filtered.slice(startIdx, endIdx);
+      const startIdx = isShowAll ? 0 : (overCurrentPage - 1) * perPage;
+      const pageItems = filtered.slice(startIdx, startIdx + perPage);
 
-      tbody.innerHTML = pageItems.map(item => {
-        const pctText = item.pct > 900 ? 'เกินงบ (งบ 0)' : formatPctTrunc3(item.pct);
-        return `
-        <tr>
-          <td><strong>${escapeHtml(item.code)}</strong></td>
+      tbody.innerHTML = pageItems.map(a => `
+        <tr style="cursor:pointer;" onclick="jumpToAccount(${a.catId}, '${escapeHtml(a.code)}')">
+          <td style="font-weight:700;color:var(--pea-purple);white-space:nowrap;">${escapeHtml(a.code)}</td>
           <td>
-            <div>${escapeHtml(item.name)}</div>
-            <span class="mobile-acc-sub">${escapeHtml(pctText)} • ${escapeHtml(item.lvl.short)}${item.isOver ? ' • เกินงบ' : ''}</span>
+            <div style="font-weight:600;">${escapeHtml(a.name)}</div>
+            <span class="mobile-acc-sub">หมวด ${a.catId} • ${a.pct >= 999 ? 'ไม่มีงบ' : formatPctTrunc3(a.pct)} • ${escapeHtml(a.lvl.short)}</span>
           </td>
-          <td style="text-align:right;white-space:nowrap;">${formatMoney(item.budget)}</td>
-          <td style="text-align:right;white-space:nowrap;color:${item.isOver ? '#B91C1C' : '#1E101D'};font-weight:700;">${formatMoney(item.spend)}</td>
-          <td style="text-align:right;font-weight:700;">${escapeHtml(pctText)}</td>
-          <td style="text-align:center;"><span class="kpi-pill lvl-${item.lvl.code}" style="font-size:0.7rem;padding:2px 8px;">${escapeHtml(item.lvl.short)}</span></td>
+          <td style="text-align:right;white-space:nowrap;">${formatMoney(a.budget)}</td>
+          <td style="text-align:right;font-weight:700;color:${a.isOver ? '#B91C1C' : '#1E101D'};white-space:nowrap;">${formatMoney(a.spend)}</td>
+          <td style="text-align:right;font-weight:600;white-space:nowrap;">${a.pct >= 999 ? 'ไม่มีงบ' : formatPctTrunc3(a.pct)}</td>
+          <td style="text-align:center;white-space:nowrap;"><span class="kpi-pill lvl-${a.lvl.code}" style="font-size:0.68rem;padding:2px 7px;">${escapeHtml(a.lvl.short)}</span></td>
         </tr>
-      `;
-      }).join('');
+      `).join('');
 
-      if (pageBar) {
-        pageBar.style.display = 'flex';
-        pageInfo.textContent = `แสดง ${startIdx + 1}–${endIdx} จาก ${filtered.length} บัญชี (หน้า ${overCurrentPage} / ${totalPages})`;
-        btnPrev.disabled = overCurrentPage <= 1;
-        btnNext.disabled = overCurrentPage >= totalPages;
+      if (pageInfoEl) {
+        pageInfoEl.textContent = `แสดง ${startIdx + 1}–${startIdx + pageItems.length} จาก ${totalItems} รายการ (หน้า ${overCurrentPage} / ${totalPages})`;
+      }
+      if (btnPrev) btnPrev.disabled = overCurrentPage <= 1 || isShowAll;
+      if (btnNext) btnNext.disabled = overCurrentPage >= totalPages || isShowAll;
 
-        let numsHtml = '';
-        for (let p = 1; p <= totalPages; p++) {
-          const activeCls = p === overCurrentPage ? 'active' : '';
-          numsHtml += `<button type="button" class="over-filter-btn ${activeCls}" onclick="goToOverPage(${p})">${p}</button>`;
+      if (pageNumsEl) {
+        if (isShowAll || totalPages <= 1) {
+          pageNumsEl.innerHTML = '';
+        } else {
+          let numsHtml = '';
+          for (let p = 1; p <= totalPages; p++) {
+            numsHtml += `<button type="button" class="over-page-btn ${p === overCurrentPage ? 'active' : ''}" data-over-page="${p}">${p}</button>`;
+          }
+          pageNumsEl.innerHTML = numsHtml;
+          pageNumsEl.querySelectorAll('[data-over-page]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              overCurrentPage = Number(btn.dataset.overPage);
+              renderOverAccountsTable();
+            });
+          });
         }
-        pageNumsEl.innerHTML = numsHtml;
       }
     }
 
     document.querySelectorAll('[data-over-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-over-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         overFilterMode = btn.dataset.overFilter;
         overCurrentPage = 1;
-        document.querySelectorAll('[data-over-filter]').forEach(b => b.classList.toggle('active', b === btn));
-        renderFilteredOverAccountsTable(overAccountsCache);
+        renderOverAccountsTable();
       });
     });
 
     document.querySelectorAll('[data-page-size]').forEach(btn => {
       btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-page-size]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         overPageSize = btn.dataset.pageSize === 'all' ? 'all' : Number(btn.dataset.pageSize);
         overCurrentPage = 1;
-        document.querySelectorAll('[data-page-size]').forEach(b => b.classList.toggle('active', b === btn));
-        renderFilteredOverAccountsTable(overAccountsCache);
+        renderOverAccountsTable();
       });
     });
 
     document.getElementById('btnOverPrev').addEventListener('click', () => {
       if (overCurrentPage > 1) {
         overCurrentPage--;
-        renderFilteredOverAccountsTable(overAccountsCache);
+        renderOverAccountsTable();
       }
     });
 
     document.getElementById('btnOverNext').addEventListener('click', () => {
       overCurrentPage++;
-      renderFilteredOverAccountsTable(overAccountsCache);
+      renderOverAccountsTable();
     });
 
-    function renderDashboardCharts(catSummaries) {
-      if (typeof Chart === 'undefined') return;
-      const labels = catSummaries.map(x => `หมวด ${x.cat.id}`);
-      const budgets = catSummaries.map(x => Number(x.t.budget.toFixed(2)));
-      const spends = catSummaries.map(x => Number(x.t.spend.toFixed(2)));
-      const pcts = catSummaries.map(x => x.t.pct > 200 ? 150 : truncate3(x.t.pct));
-      const barColors = catSummaries.map(x => x.t.lvl.color);
+    function renderFullDashboard() {
+      applyRealFiscalPeriod();
+      applyKpiScaleVisuals();
 
-      const ctxTrend = document.getElementById('trendChart').getContext('2d');
-      if (trendChartInstance) trendChartInstance.destroy();
-      trendChartInstance = new Chart(ctxTrend, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'งบประมาณสะสม (บาท)',
-              data: budgets,
-              borderColor: '#74045F',
-              backgroundColor: 'rgba(116, 4, 95, 0.12)',
-              borderWidth: 2.5,
-              tension: 0.35,
-              fill: true,
-              pointRadius: 4
-            },
-            {
-              label: 'ใช้จ่ายจริงสะสม (บาท)',
-              data: spends,
-              borderColor: '#C7911B',
-              backgroundColor: 'rgba(199, 145, 27, 0.16)',
-              borderWidth: 2.5,
-              tension: 0.35,
-              fill: true,
-              pointRadius: 4
+      let totalBudget = 0;
+      let totalSpend = 0;
+      const catSummaries = categoriesState.map(cat => {
+        const t = getCategoryTotals(cat);
+        totalBudget += t.budget;
+        totalSpend += t.spend;
+        return { cat, ...t };
+      });
+
+      const totalRemaining = totalBudget - totalSpend;
+      const totalPct = totalBudget > 0 ? truncate3((totalSpend / totalBudget) * 100) : 0;
+      const totalLvl = predictLevel(totalPct);
+
+      document.getElementById('dashTotalPct').textContent = formatPctTrunc3(totalPct);
+      document.getElementById('dashSpendVsBudget').textContent = `ใช้ไป ${formatMoney(totalSpend)} / งบสะสม ${formatMoney(totalBudget)}`;
+      document.getElementById('dashKpiLevelText').textContent = totalLvl.label;
+      document.getElementById('dashRemainText').textContent = formatMoney(totalRemaining);
+
+      const remainBox = document.getElementById('dashRemainBox');
+      if (totalRemaining < 0) {
+        remainBox.className = 'stat-pill-box red';
+      } else {
+        remainBox.className = 'stat-pill-box green';
+      }
+
+      setGaugeNeedle('gaugeArc1', 'gaugeNeedle1', pctToGaugeVisualPercent(totalPct) / 100);
+
+      const allAccs = getAllAccountsFlat();
+      const overAccs = allAccs.filter(a => a.isOver);
+      const safeAccsCount = allAccs.length - overAccs.length;
+      const safeRatio = allAccs.length > 0 ? safeAccsCount / allAccs.length : 1;
+
+      document.getElementById('dashSafeRatio').textContent = `${safeAccsCount} / ${allAccs.length}`;
+      document.getElementById('dashOverBadge').textContent = `เกินงบ ${overAccs.length} บัญชี`;
+      document.getElementById('dashOverBadge').className = overAccs.length > 0 ? 'alert-pill' : 'online-pill';
+      setGaugeNeedle('gaugeArc2', 'gaugeNeedle2', safeRatio);
+
+      const overCats = catSummaries.filter(c => c.isCatOver);
+      const safeCatsCount = catSummaries.length - overCats.length;
+      document.getElementById('dashCatSafeCount').textContent = `${safeCatsCount} / ${catSummaries.length} หมวด`;
+      document.getElementById('dashCatOverCount').textContent = `${overCats.length} หมวด`;
+      document.getElementById('dashCatWarnBox').className = overCats.length > 0 ? 'stat-pill-box red' : 'stat-pill-box amber';
+
+      const catListEl = document.getElementById('dashCategoryList');
+      catListEl.innerHTML = catSummaries.map(item => {
+        const barWidth = Math.max(0, Math.min(100, pctToGaugeVisualPercent(item.pct)));
+        const isHighlighted = activeHighlightCatId === item.cat.id;
+        return `
+          <div class="dash-cat-row ${isHighlighted ? 'highlighted-cat' : ''}" data-cat-jump="${item.cat.id}">
+            <div class="dash-cat-row-top">
+              <span class="dash-cat-name">หมวดที่ ${item.cat.id}: ${escapeHtml(item.cat.name)} ${item.isCatOver ? '<span style="color:#DC2626;">(เกินงบ)</span>' : ''}</span>
+              <span class="kpi-pill lvl-${item.lvl.code}" style="font-size:0.72rem;padding:2px 9px;">${escapeHtml(item.lvl.label)}</span>
+            </div>
+            <div class="mini-bar-bg">
+              <div class="mini-bar-fill" style="width:${barWidth}%;background:${item.lvl.color};"></div>
+            </div>
+            <div class="dash-cat-nums">
+              <span>ใช้ไป: <strong>${formatMoney(item.spend)}</strong> / งบ ${formatMoney(item.budget)}</span>
+              <span>คงเหลือ: <strong style="color:${item.remaining < 0 ? '#DC2626' : '#15803D'};">${formatMoney(item.remaining)}</strong> (${item.budget > 0 ? formatPctTrunc3(item.pct) : 'ไม่มีงบ'})</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      catListEl.querySelectorAll('[data-cat-jump]').forEach(rowEl => {
+        rowEl.addEventListener('click', () => {
+          const cid = Number(rowEl.dataset.catJump);
+          el.categorySelect.value = String(cid);
+          populateAccountSelect(cid);
+          renderCategoryCards();
+          updatePreview();
+          switchTab('entry');
+        });
+      });
+
+      renderOverAccountsTable();
+
+      const labels = catSummaries.map(s => `หมวด ${s.cat.id}`);
+      const budgetsData = catSummaries.map(s => Number(s.budget.toFixed(2)));
+      const spendsData = catSummaries.map(s => Number(s.spend.toFixed(2)));
+      const pctsData = catSummaries.map(s => s.budget > 0 ? truncate3(s.pct) : 0);
+      const barColors = catSummaries.map(s => s.lvl.color);
+
+      const trendCtx = document.getElementById('trendChart');
+      if (trendCtx && typeof Chart !== 'undefined') {
+        if (trendChartInstance) trendChartInstance.destroy();
+        trendChartInstance = new Chart(trendCtx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'งบสะสม (บาท)',
+                data: budgetsData,
+                borderColor: '#74045F',
+                backgroundColor: 'rgba(116, 4, 95, 0.14)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4
+              },
+              {
+                label: 'ใช้จ่ายจริง (บาท)',
+                data: spendsData,
+                borderColor: '#D97706',
+                backgroundColor: 'rgba(217, 119, 6, 0.16)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { family: 'Prompt', size: 11 } } } },
+            scales: {
+              y: {
+                ticks: {
+                  font: { family: 'Prompt', size: 10 },
+                  callback: (v) => formatShortMoney(v)
+                }
+              },
+              x: { ticks: { font: { family: 'Prompt', size: 10 } } }
             }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } },
-          scales: {
-            y: { ticks: { callback: v => formatShortMoney(v), font: { family: 'Prompt', size: 10 } } },
-            x: { ticks: { font: { family: 'Prompt', size: 11 } } }
           }
-        }
-      });
+        });
+      }
 
-      const ctxBar = document.getElementById('barChart').getContext('2d');
-      if (barChartInstance) barChartInstance.destroy();
-      barChartInstance = new Chart(ctxBar, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: 'สัดส่วนการใช้จ่าย (%)',
-            data: pcts,
-            backgroundColor: barColors,
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { beginAtZero: true, ticks: { callback: v => v + '%', font: { family: 'Prompt', size: 10 } } },
-            x: { ticks: { font: { family: 'Prompt', size: 11 } } }
+      const barCtx = document.getElementById('barChart');
+      if (barCtx && typeof Chart !== 'undefined') {
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'สัดส่วนการใช้ไป (%)',
+                data: pctsData,
+                backgroundColor: barColors,
+                borderRadius: 8,
+                maxBarThickness: 34
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_event, elements) => {
+              if (elements && elements.length > 0) {
+                const idx = elements[0].index;
+                const clickedCat = catSummaries[idx];
+                if (clickedCat) {
+                  activeHighlightCatId = (activeHighlightCatId === clickedCat.cat.id) ? null : clickedCat.cat.id;
+                  overCurrentPage = 1;
+                  renderFullDashboard();
+                }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${truncate3(ctx.parsed.y).toFixed(3)}% (คลิกเพื่อกรองตารางด้านล่าง)`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  font: { family: 'Prompt', size: 10 },
+                  callback: (v) => `${v}%`
+                }
+              },
+              x: { ticks: { font: { family: 'Prompt', size: 10 } } }
+            }
           }
-        }
-      });
+        });
+      }
     }
 
-    function applyCategorySelection(catId, shouldSwitchToEntry = true) {
-      const validCat = categoriesState.find(c => Number(c.id) === Number(catId)) || categoriesState[0];
-      const cid = Number(validCat.id);
-      activeHighlightCatId = cid;
-      el.categorySelect.value = String(cid);
-      populateAccountSelect(cid, null);
+    window.jumpToAccount = function(catId, code) {
+      el.categorySelect.value = String(catId);
+      populateAccountSelect(Number(catId), code);
       renderCategoryCards();
       updatePreview();
       recordFormChange();
-      if (shouldSwitchToEntry) {
-        switchTab('entry');
-      } else {
-        renderFullDashboard();
-      }
-    }
-
-    window.jumpToCategory = function(catId) {
-      applyCategorySelection(catId, true);
+      switchTab('entry');
     };
 
-    function populateCategorySelect(selectedCatId) {
-      el.categorySelect.innerHTML = categoriesState.map(cat =>
-        `<option value="${cat.id}">หมวดที่ ${cat.id} - ${escapeHtml(cat.name)} (${cat.accounts.length} บัญชี)</option>`
-      ).join('');
-      el.categorySelect.value = String(selectedCatId || 1);
-    }
-
-    function populateAccountSelect(catId, selectedAccCode) {
-      const cat = categoriesState.find(c => Number(c.id) === Number(catId)) || categoriesState[0];
-      el.accountSelect.innerHTML = cat.accounts.map(acc => {
-        const b = normalizeNumber(acc.budget, 0);
-        const s = normalizeNumber(acc.spend, 0);
-        const overTag = ((b > 0 && s > b) || (b <= 0 && s > 0)) ? ' [⚠️ เกินงบ]' : '';
-        return `<option value="${escapeHtml(acc.code)}">${escapeHtml(acc.code)} - ${escapeHtml(acc.name)}${overTag}</option>`;
-      }).join('');
-      if (selectedAccCode && cat.accounts.some(a => a.code === selectedAccCode)) {
-        el.accountSelect.value = selectedAccCode;
-      } else if (cat.accounts[0]) {
-        el.accountSelect.value = cat.accounts[0].code;
-      }
-      applyRealFiscalPeriod();
-    }
-
     function renderCategoryCards() {
-      const activeId = Number(el.categorySelect.value || 1);
+      const selectedCatId = Number(el.categorySelect.value || 1);
       el.categoryCardsContainer.innerHTML = categoriesState.map(cat => {
         const t = getCategoryTotals(cat);
-        const isActive = Number(cat.id) === activeId ? 'active' : '';
-        const overCls = t.over ? 'over-flag' : '';
-        const pctDisplay = t.pct > 900 ? 'เกินงบ' : formatPctTrunc3(t.pct);
+        const isActive = cat.id === selectedCatId;
         return `
-          <div class="cat-card ${isActive} ${overCls}" data-cat-id="${cat.id}">
+          <div class="cat-card ${isActive ? 'active' : ''} ${t.isCatOver ? 'over-flag' : ''}" data-cat-id="${cat.id}" role="button" tabindex="0">
             <div class="top-row">
               <span class="cat-no">หมวดที่ ${cat.id}</span>
-              <span class="mini-lvl lvl-${t.lvl.code}">${t.over ? '⚠️ เกินงบ' : escapeHtml(t.lvl.short)}</span>
+              <span class="mini-lvl lvl-${t.lvl.code}">${t.isCatOver ? '⚠️ เกินงบ' : escapeHtml(t.lvl.short)}</span>
             </div>
             <div class="cat-title">${escapeHtml(cat.name)}</div>
-            <div class="cat-meta">${cat.accounts.length} บัญชี • ${escapeHtml(pctDisplay)}</div>
+            <div class="cat-meta">${t.budget > 0 ? formatPctTrunc3(t.pct) : 'ไม่มีงบ'} • ${cat.accounts.length} บัญชี</div>
           </div>
         `;
       }).join('');
 
       el.categoryCardsContainer.querySelectorAll('.cat-card').forEach(card => {
-        card.addEventListener('click', () => {
+        const pick = () => {
           const cid = Number(card.dataset.catId);
-          activeHighlightCatId = cid;
           el.categorySelect.value = String(cid);
-          populateAccountSelect(cid, null);
+          populateAccountSelect(cid);
           renderCategoryCards();
           updatePreview();
           recordFormChange();
+        };
+        card.addEventListener('click', pick);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pick();
+          }
         });
       });
     }
 
-    function getSelectedAccountObj() {
-      const cid = Number(el.categorySelect.value || 1);
-      const cat = categoriesState.find(c => Number(c.id) === cid) || categoriesState[0];
+    function populateCategorySelect() {
+      el.categorySelect.innerHTML = categoriesState.map(cat =>
+        `<option value="${cat.id}">หมวดที่ ${cat.id} : ${escapeHtml(cat.name)}</option>`
+      ).join('');
+    }
+
+    function populateAccountSelect(categoryId, preferredCode = '') {
+      const cat = categoriesState.find(c => c.id === Number(categoryId)) || categoriesState[0];
+      el.accountSelect.innerHTML = cat.accounts.map(a =>
+        `<option value="${escapeHtml(a.code)}">${escapeHtml(a.code)} - ${escapeHtml(a.name)}</option>`
+      ).join('');
+      if (preferredCode && cat.accounts.some(a => a.code === preferredCode)) {
+        el.accountSelect.value = preferredCode;
+      }
+    }
+
+    function getSelectedCategoryAndAccount() {
+      const cat = categoriesState.find(c => c.id === Number(el.categorySelect.value)) || categoriesState[0];
       const acc = cat.accounts.find(a => a.code === el.accountSelect.value) || cat.accounts[0];
       return { cat, acc };
     }
 
     function updatePreview() {
       applyRealFiscalPeriod();
-      const { cat, acc } = getSelectedAccountObj();
-      if (!acc) return;
+      applyKpiScaleVisuals();
+      const { cat, acc } = getSelectedCategoryAndAccount();
       const budget = normalizeNumber(acc.budget, 0);
-      const baseSpend = normalizeNumber(acc.spend, 0);
-      const amount = normalizeNumber(el.amountInput.value, 0);
+      const currentSpend = normalizeNumber(acc.spend, 0);
+      const rawAmt = Number(el.amountInput.value);
+      const hasAmount = el.amountInput.value.trim() !== '' && !isNaN(rawAmt);
+      const amt = hasAmount ? rawAmt : 0;
       const mode = el.modeSelect.value;
+      const newSpend = mode === 'set' ? amt : currentSpend + amt;
 
-      const newSpend = mode === 'set' ? amount : baseSpend + amount;
-      const pct = budget > 0 ? truncate3((newSpend / budget) * 100) : (newSpend > 0 ? 999 : 0);
+      let pct = 0;
+      if (budget > 0) pct = truncate3((newSpend / budget) * 100);
+      else if (newSpend > 0) pct = 999;
+
       const lvl = predictLevel(pct);
-      const isOver = budget > 0 ? (newSpend > budget) : (newSpend > 0);
-
-      el.pvTitle.textContent = `⚡ ประมาณการสถานะ KPI • บัญชี ${acc.code}`;
+      const isOver = (budget > 0 && newSpend > budget) || (budget <= 0 && newSpend > 0);
+      el.pvTitle.textContent = `⚡ ประมาณการสถานะ KPI • หมวดที่ ${cat.id} (${acc.code})`;
       el.pvBudget.textContent = formatMoney(budget);
       el.pvNewSpend.textContent = formatMoney(newSpend);
-      el.pvPct.textContent = pct > 900 ? 'งบ 0 (เกินงบ)' : formatPctTrunc3(pct);
-      el.pvBadge.textContent = lvl.label + (isOver ? ' • เกินงบ' : '');
-      el.pvBadge.className = 'kpi-pill lvl-' + lvl.code;
+      el.pvPct.textContent = budget > 0 ? formatPctTrunc3(pct) : (newSpend > 0 ? 'ไม่มีงบ (มียอดใช้)' : '0.000%');
+      el.pvBadge.className = `kpi-pill lvl-${lvl.code}`;
+      el.pvBadge.textContent = isOver ? `${lvl.label} • เกินงบ` : lvl.label;
 
-      syncProgressBarScaleUI();
-      const barWidth = computeProgressBarWidth(pct);
-      el.pvBar.style.width = barWidth + '%';
-      el.pvBar.style.background = `linear-gradient(90deg, #C7911B, ${lvl.color})`;
+      const visualWidth = Math.max(0, Math.min(100, pctToGaugeVisualPercent(pct)));
+      el.pvBar.style.width = `${visualWidth}%`;
+      el.pvBar.style.background = lvl.color;
 
       const catTotals = getCategoryTotals(cat);
-      const catPctText = catTotals.pct > 900 ? 'งบ 0' : formatPctTrunc3(catTotals.pct);
-      el.catSummaryLine.innerHTML =
-        `<strong>ภาพรวมหมวดที่ ${cat.id} (${escapeHtml(cat.name)}):</strong> งบสะสม ${formatMoney(catTotals.budget)} | ใช้ไป ${formatMoney(catTotals.spend)} (${escapeHtml(catPctText)}) ` +
-        (catTotals.over ? '• <span style="color:#FCA5A5;font-weight:700;">⚠️ หมวดนี้เกินงบประมาณ</span>' : '');
+      el.catSummaryLine.innerHTML = `ภาพรวมหมวดที่ ${cat.id} (${escapeHtml(cat.name)}): งบสะสม <strong>${formatMoney(catTotals.budget)}</strong> | ใช้ไปสะสม <strong>${formatMoney(catTotals.spend)}</strong> | คงเหลือ <strong>${formatMoney(catTotals.remaining)}</strong> (${catTotals.budget > 0 ? formatPctTrunc3(catTotals.pct) : 'ไม่มีงบ'})`;
     }
 
-    function saveConfig(isManualUrlEdit = false) {
+    ['thL5Input', 'thL4Input', 'thL3Input', 'thL2Input', 'thL1Input'].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp) {
+        inp.addEventListener('input', () => {
+          const v5 = Number(document.getElementById('thL5Input').value);
+          const v4 = Number(document.getElementById('thL4Input').value);
+          const v3 = Number(document.getElementById('thL3Input').value);
+          const v2 = Number(document.getElementById('thL2Input').value);
+          const v1 = Number(document.getElementById('thL1Input').value);
+          if ([v5, v4, v3, v2, v1].every(Number.isFinite) && v5 > 0 && v4 > v5 && v3 > v4 && v2 > v3 && v1 > v2) {
+            kpiThresholds = sanitizeThresholds({ L5_MAX: v5, L4_MAX: v4, L3_MAX: v3, L2_MAX: v2, L1_MAX: v1 });
+            applyKpiScaleVisuals();
+            updatePreview();
+            if (panelDash.classList.contains('active')) renderFullDashboard();
+          }
+        });
+      }
+    });
+
+    document.getElementById('btnSaveThresholds').addEventListener('click', async () => {
+      if (!isRecorderAuthorized()) {
+        openLoginModal('settings');
+        return;
+      }
+      const thResultBox = document.getElementById('thResultBox');
+      const v5 = Number(document.getElementById('thL5Input').value);
+      const v4 = Number(document.getElementById('thL4Input').value);
+      const v3 = Number(document.getElementById('thL3Input').value);
+      const v2 = Number(document.getElementById('thL2Input').value);
+      const v1 = Number(document.getElementById('thL1Input').value);
+
+      if (![v5, v4, v3, v2, v1].every(Number.isFinite) || !(v5 > 0 && v4 > v5 && v3 > v4 && v2 > v3 && v1 > v2)) {
+        thResultBox.innerHTML = '<div class="alert err">กรุณากรอกเกณฑ์สัดส่วน (%) ให้เรียงลำดับจากน้อยไปมากอย่างถูกต้อง (เช่น 75.000 &lt; 83.334 &lt; 91.667 &lt; 100.000 &lt; 108.333)</div>';
+        return;
+      }
+
+      const nextTh = sanitizeThresholds({ L5_MAX: v5, L4_MAX: v4, L3_MAX: v3, L2_MAX: v2, L1_MAX: v1 });
+      saveKpiThresholdsLocal(nextTh);
+      applyKpiScaleVisuals();
+      updatePreview();
+      renderCategoryCards();
+      if (panelDash.classList.contains('active')) renderFullDashboard();
+
+      const btnSave = document.getElementById('btnSaveThresholds');
+      btnSave.disabled = true;
+      btnSave.textContent = 'กำลังบันทึกเกณฑ์ KPI...';
+      thResultBox.innerHTML = '';
+
       try {
-        const currentUrl = el.webAppUrl.value.trim();
-        let prevCfg = {};
-        try { prevCfg = JSON.parse(localStorage.getItem(STORAGE_CFG) || '{}'); } catch (_) {}
+        const res = await fetch(el.webAppUrl.value.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            apiKey: el.apiKey.value.trim(),
+            sessionToken: recorderAuth.sessionToken,
+            action: 'updateThresholds',
+            thresholds: nextTh
+          }),
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch (_) { throw new Error('รูปแบบคำตอบจาก Apps Script ไม่ใช่ JSON: ' + text.slice(0, 180)); }
+        if (data.authRequired) {
+          clearRecorderAuth();
+          thResultBox.innerHTML = `<div class="alert err">${escapeHtml(data.message || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่')}</div>`;
+          openLoginModal('settings');
+          return;
+        }
+        if (data.status !== 'success') throw new Error(data.message || 'บันทึกเกณฑ์ KPI ไม่สำเร็จ');
 
-        const customUrl = isManualUrlEdit
-          ? (currentUrl !== LATEST_WEB_APP_URL ? currentUrl : '')
-          : (prevCfg.urlVersion === APP_WEB_APP_URL_VERSION ? (prevCfg.customWebAppUrl || '') : '');
+        document.getElementById('thSyncStatus').textContent = `อัปเดตล่าสุด ${data.updatedAt || ''}`;
+        thResultBox.innerHTML = `<div class="alert ok">บันทึกเกณฑ์ KPI สำเร็จ (${nextTh.L5_MAX.toFixed(3)}% / ${nextTh.L4_MAX.toFixed(3)}% / ${nextTh.L3_MAX.toFixed(3)}% / ${nextTh.L2_MAX.toFixed(3)}% / ${nextTh.L1_MAX.toFixed(3)}%) โดย ${escapeHtml(getRecorderLabel())}</div>`;
+      } catch (err) {
+        thResultBox.innerHTML = `<div class="alert info">บันทึกเกณฑ์บนเครื่องเรียบร้อยแล้ว แต่ซิงก์ Google Sheets ไม่สำเร็จ: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btnSave.disabled = false;
+        btnSave.textContent = '💾 บันทึกเกณฑ์ KPI ลง Google Sheets';
+      }
+    });
 
+    document.getElementById('btnResetDefaultThresholds').addEventListener('click', () => {
+      saveKpiThresholdsLocal(DEFAULT_KPI_THRESHOLDS);
+      applyKpiScaleVisuals();
+      updatePreview();
+      renderCategoryCards();
+      if (panelDash.classList.contains('active')) renderFullDashboard();
+      document.getElementById('thResultBox').innerHTML = '<div class="alert info">คืนค่าเกณฑ์ KPI มาตรฐาน (75.000% / 83.334% / 91.667% / 100.000% / 108.333%) บนเครื่องเรียบร้อยแล้ว</div>';
+    });
+
+    function loadCfg() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CFG);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          if (cfg.urlVersion !== APP_WEB_APP_URL_VERSION) {
+            el.webAppUrl.value = LATEST_WEB_APP_URL;
+            saveCfg();
+          } else if (cfg.webAppUrl) {
+            el.webAppUrl.value = cfg.webAppUrl;
+          }
+          if (cfg.apiKey) el.apiKey.value = cfg.apiKey;
+          if (typeof cfg.broadcastEnabled === 'boolean') el.broadcastEnabled.checked = cfg.broadcastEnabled;
+        } else {
+          el.webAppUrl.value = LATEST_WEB_APP_URL;
+          saveCfg();
+        }
+      } catch (_) {
+        el.webAppUrl.value = LATEST_WEB_APP_URL;
+      }
+    }
+
+    function saveCfg() {
+      try {
         localStorage.setItem(STORAGE_CFG, JSON.stringify({
-          webAppUrl: currentUrl || LATEST_WEB_APP_URL,
-          customWebAppUrl: customUrl,
           urlVersion: APP_WEB_APP_URL_VERSION,
+          webAppUrl: el.webAppUrl.value.trim(),
           apiKey: el.apiKey.value.trim(),
           broadcastEnabled: el.broadcastEnabled.checked
         }));
       } catch (_) {}
     }
 
-    function loadConfig() {
-      let urlWasAutoUpdated = false;
+    function loadHistory() {
       try {
-        const raw = localStorage.getItem(STORAGE_CFG);
-        if (!raw) {
-          el.webAppUrl.value = LATEST_WEB_APP_URL;
-          saveConfig(false);
-          return false;
-        }
-        const cfg = JSON.parse(raw);
-        if (cfg.apiKey) el.apiKey.value = cfg.apiKey;
-        if (typeof cfg.broadcastEnabled === 'boolean') el.broadcastEnabled.checked = cfg.broadcastEnabled;
-
-        const savedVersion = cfg.urlVersion || '';
-        if (savedVersion !== APP_WEB_APP_URL_VERSION) {
-          el.webAppUrl.value = LATEST_WEB_APP_URL;
-          urlWasAutoUpdated = Boolean(cfg.webAppUrl && cfg.webAppUrl.trim() !== LATEST_WEB_APP_URL);
-          saveConfig(false);
-        } else if (cfg.customWebAppUrl && cfg.customWebAppUrl.trim()) {
-          el.webAppUrl.value = cfg.customWebAppUrl.trim();
-        } else {
-          el.webAppUrl.value = LATEST_WEB_APP_URL;
-          saveConfig(false);
-        }
-      } catch (_) {
-        el.webAppUrl.value = LATEST_WEB_APP_URL;
-      }
-      return urlWasAutoUpdated;
+        const raw = localStorage.getItem(STORAGE_HIST);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) { return []; }
     }
 
     function renderHistory() {
-      let list = [];
-      try { list = JSON.parse(localStorage.getItem(STORAGE_HIST) || '[]'); } catch (_) {}
-      if (!Array.isArray(list)) list = [];
+      const list = loadHistory();
       el.historyCountBadge.textContent = String(list.length);
       if (!list.length) {
         el.historyList.innerHTML = '<li><span>ยังไม่มีรายการที่ส่งในรอบนี้</span></li>';
@@ -2578,54 +2952,66 @@
         <li>
           <div>
             <span class="history-time">${escapeHtml(item.time)}</span>
-            <strong> [หมวด ${escapeHtml(item.categoryId)}] ${escapeHtml(item.accountCode)}</strong> (${escapeHtml(item.mode)}): ${formatMoney(item.amount)}
+            <strong>หมวดที่ ${escapeHtml(item.categoryId || '-')} • ${escapeHtml(item.accountCode)}</strong> - ${escapeHtml(item.accountName || '')}
+            <div style="font-size:0.78rem;color:#6B5669;margin-top:2px;">
+              รอบ: ${escapeHtml(item.fiscalPeriod)} • ${item.mode === 'set' ? 'กำหนดยอดใหม่' : 'บวกเพิ่ม'} <strong>${formatMoney(item.amount)}</strong> • ผู้บันทึก: <strong>${escapeHtml(item.recorder || 'ไม่ระบุ')}</strong>
+            </div>
           </div>
-          <span class="kpi-pill lvl-${Number(item.levelCode) || 5}" style="font-size:0.75rem;padding:2px 10px;">
-            ${escapeHtml(item.summary)}
-          </span>
+          <span class="kpi-pill lvl-${item.levelCode || 3}">${escapeHtml(item.levelLabel || ('ระดับ ' + (item.levelCode || 3)))}</span>
         </li>
       `).join('');
     }
 
     function pushHistory(entry) {
-      let list = [];
-      try { list = JSON.parse(localStorage.getItem(STORAGE_HIST) || '[]'); } catch (_) {}
-      if (!Array.isArray(list)) list = [];
+      const list = loadHistory();
       list.unshift(entry);
-      try {
-        localStorage.setItem(STORAGE_HIST, JSON.stringify(list.slice(0, 15)));
-      } catch (_) {}
+      try { localStorage.setItem(STORAGE_HIST, JSON.stringify(list.slice(0, 30))); } catch (_) {}
       renderHistory();
     }
 
-    function showResult(type, text) {
-      el.resultBox.innerHTML = `<div class="alert ${type}">${escapeHtml(text)}</div>`;
-    }
-
-    async function parseJsonSafe(res) {
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch (_) {
-        throw new Error('รูปแบบข้อมูลตอบกลับไม่ใช่ JSON: ' + text.slice(0, 180));
-      }
-    }
-
-    async function sendPayload(payload) {
+    async function syncLiveDataFromSheet(showFeedback = false) {
       const url = el.webAppUrl.value.trim();
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
-        redirect: 'follow'
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return parseJsonSafe(res);
+      if (!url || !navigator.onLine) {
+        if (showFeedback) {
+          document.getElementById('dashLastSync').textContent = 'อัปเดตล่าสุด: ข้อมูลในเครื่อง (ออฟไลน์)';
+        }
+        return false;
+      }
+      try {
+        const sep = url.indexOf('?') === -1 ? '?' : '&';
+        const res = await fetch(`${url}${sep}action=sync&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (data.status === 'success' && data.accounts) {
+          const liveMap = data.accounts;
+          categoriesState.forEach(cat => {
+            cat.accounts.forEach(acc => {
+              const liveAcc = liveMap[acc.code];
+              if (liveAcc) {
+                acc.budget = normalizeNumber(liveAcc.budget, acc.budget);
+                acc.spend = normalizeNumber(liveAcc.spend, acc.spend);
+                if (liveAcc.period) cat.period = String(liveAcc.period);
+              }
+            });
+          });
+          saveCategoriesState();
+          renderCategoryCards();
+          updatePreview();
+          if (panelDash.classList.contains('active')) renderFullDashboard();
+          const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('dashLastSync').textContent = `ซิงก์ Google Sheets ล่าสุด: ${nowStr} น.`;
+          return true;
+        }
+      } catch (err) {
+        if (showFeedback) {
+          document.getElementById('dashLastSync').textContent = `ซิงก์ไม่สำเร็จ (${err.message}) — แสดงข้อมูลในเครื่อง`;
+        }
+      }
+      return false;
     }
 
     el.categorySelect.addEventListener('change', () => {
-      activeHighlightCatId = Number(el.categorySelect.value);
-      populateAccountSelect(Number(el.categorySelect.value), null);
+      populateAccountSelect(Number(el.categorySelect.value));
       renderCategoryCards();
       updatePreview();
       recordFormChange();
@@ -2646,40 +3032,49 @@
       recordFormChange();
     });
 
-    el.webAppUrl.addEventListener('change', () => saveConfig(true));
-    el.apiKey.addEventListener('change', () => saveConfig(false));
-    el.broadcastEnabled.addEventListener('change', () => saveConfig(false));
+    [el.webAppUrl, el.apiKey, el.broadcastEnabled].forEach(inp => {
+      inp.addEventListener('change', saveCfg);
+      inp.addEventListener('input', saveCfg);
+    });
 
     el.btnReset.addEventListener('click', () => {
-      el.accountSearchInput.value = '';
-      closeAcDropdown();
+      recordFormChange();
       el.amountInput.value = '';
       el.noteInput.value = '';
-      el.resultBox.innerHTML = '';
+      el.accountSearchInput.value = '';
+      closeAcDropdown();
+      el.modeSelect.value = 'add';
       applyRealFiscalPeriod();
+      el.resultBox.innerHTML = '';
       updatePreview();
       recordFormChange();
     });
 
+    document.getElementById('btnRefreshDash').addEventListener('click', async () => {
+      const btn = document.getElementById('btnRefreshDash');
+      btn.disabled = true;
+      btn.textContent = '🔄 กำลังซิงก์...';
+      await syncLiveDataFromSheet(true);
+      renderFullDashboard();
+      btn.disabled = false;
+      btn.textContent = '🔄 ซิงก์ข้อมูลล่าสุด';
+    });
+
     document.getElementById('btnResetLocalData').addEventListener('click', () => {
-      if (!confirm('ยืนยันคืนค่าข้อมูลยอดงบประมาณและยอดใช้ไปในเครื่องกลับเป็นค่าเริ่มต้น (K053)?')) return;
-      try {
-        localStorage.removeItem(STORAGE_DATA);
-        localStorage.removeItem(STORAGE_SHEET_UNDO);
-        localStorage.removeItem(STORAGE_SHEET_REDO);
-      } catch (_) {}
-      categoriesState = loadCategoriesState();
+      if (!confirm('ต้องการคืนค่าข้อมูลเริ่มต้น 55 บัญชีในเครื่อง (และล้างประวัติ Undo/Redo) ใช่หรือไม่?')) return;
+      categoriesState = JSON.parse(JSON.stringify(INITIAL_CATEGORIES));
+      saveCategoriesState();
       sheetUndoStack = [];
       sheetRedoStack = [];
+      formUndoStack = [];
+      formRedoStack = [];
+      saveSheetStacks();
+      updateUndoRedoButtons();
       applyRealFiscalPeriod();
-      populateCategorySelect(Number(el.categorySelect.value) || 1);
-      populateAccountSelect(Number(el.categorySelect.value) || 1, null);
-      currentFormSnapshot = readFormSnapshot();
+      populateAccountSelect(Number(el.categorySelect.value));
       renderCategoryCards();
       updatePreview();
       renderFullDashboard();
-      updateUndoRedoButtons();
-      document.getElementById('dashLastSync').textContent = 'อัปเดตล่าสุด: คืนค่าเริ่มต้นเรียบร้อยแล้ว';
     });
 
     el.btnClearHistory.addEventListener('click', () => {
@@ -2687,579 +3082,312 @@
       renderHistory();
     });
 
-    el.btnUndo.addEventListener('click', async () => {
-      if (formUndoStack.length > 0) {
-        const prevSnap = formUndoStack.pop();
-        formRedoStack.push(currentFormSnapshot);
-        applyFormSnapshot(prevSnap);
-        updateUndoRedoButtons();
-        showResult('info', '↩ ย้อนกลับข้อมูลที่กรอกในฟอร์มเรียบร้อยแล้ว');
-        return;
+    async function sendPayload(payloadObj, options = {}) {
+      if (!isRecorderAuthorized()) {
+        openLoginModal('entry');
+        throw new Error('กรุณาเข้าสู่ระบบด้วย User และ Password ที่ได้รับสิทธิอนุญาตก่อนบันทึกข้อมูล');
       }
 
-      if (sheetUndoStack.length === 0) return;
-      const action = sheetUndoStack[sheetUndoStack.length - 1];
-      const currentPeriod = applyRealFiscalPeriod();
-      if (!confirm(`ยืนยัน Undo ยอดที่บันทึกแล้วของบัญชี ${action.accountCode} กลับเป็น ${formatMoney(action.previousSpend)} ?`)) return;
-
-      el.btnUndo.disabled = true;
-      el.btnRedo.disabled = true;
-      showResult('info', '↩ กำลังย้อนกลับยอด (Undo) ใน Google Sheets...');
-
-      try {
-        const data = await sendPayload({
-          apiKey: el.apiKey.value.trim(),
-          mode: 'set',
-          items: [{
-            categoryId: action.categoryId,
-            accountCode: action.accountCode,
-            fiscalPeriod: currentPeriod,
-            amount: action.previousSpend,
-            note: 'Undo รายการล่าสุด (ระบบบริหารงบประมาณและติดตามค่าใช้จ่ายควบคุมได้ 7 ประเภท)'
-          }]
-        });
-
-        if (data.status === 'success' && data.results && data.results[0]) {
-          const r = data.results[0];
-          sheetUndoStack.pop();
-          sheetRedoStack.push(action);
-          saveSheetStacks();
-
-          const catObj = categoriesState.find(c => Number(c.id) === Number(action.categoryId));
-          const accObj = catObj && catObj.accounts.find(a => a.code === r.accountCode);
-          if (accObj) {
-            accObj.spend = normalizeNumber(r.newSpend, action.previousSpend);
-            saveCategoriesState();
-          }
-          el.categorySelect.value = String(action.categoryId);
-          populateAccountSelect(action.categoryId, r.accountCode);
-          currentFormSnapshot = readFormSnapshot();
-          renderCategoryCards();
-          updatePreview();
-          renderFullDashboard();
-          const finalSpend = normalizeNumber(r.newSpend, action.previousSpend);
-          const accBudget = normalizeNumber(accObj && accObj.budget, 0);
-          const pct = accBudget > 0 ? truncate3((finalSpend / accBudget) * 100) : (finalSpend > 0 ? 999 : 0);
-          const lvl = predictLevel(pct);
-          pushHistory({
-            time: new Date().toLocaleTimeString('th-TH', { hour12: false }),
-            categoryId: action.categoryId,
-            accountCode: r.accountCode,
-            mode: 'undo',
-            amount: finalSpend,
-            levelCode: lvl.code,
-            summary: `Undo • ${lvl.short}`
-          });
-          showResult('ok', `↩ Undo ยอดบัญชี ${r.accountCode} ใน Google Sheets เรียบร้อยแล้ว (ยอดปัจจุบัน: ${formatMoney(finalSpend)})`);
-        } else {
-          showResult('err', 'Undo ไม่สำเร็จ: ' + (data.message || JSON.stringify(data)));
-        }
-      } catch (err) {
-        showResult('err', 'เกิดข้อผิดพลาดในการ Undo: ' + err.message);
-      } finally {
-        updateUndoRedoButtons();
-      }
-    });
-
-    el.btnRedo.addEventListener('click', async () => {
-      if (formRedoStack.length > 0) {
-        const nextSnap = formRedoStack.pop();
-        formUndoStack.push(currentFormSnapshot);
-        applyFormSnapshot(nextSnap);
-        updateUndoRedoButtons();
-        showResult('info', '↪ ทำซ้ำข้อมูลที่กรอกในฟอร์มเรียบร้อยแล้ว');
-        return;
-      }
-
-      if (sheetRedoStack.length === 0) return;
-      const action = sheetRedoStack[sheetRedoStack.length - 1];
-      const currentPeriod = applyRealFiscalPeriod();
-      if (!confirm(`ยืนยัน Redo ยอดบัญชี ${action.accountCode} กลับเป็น ${formatMoney(action.newSpend)} ?`)) return;
-
-      el.btnUndo.disabled = true;
-      el.btnRedo.disabled = true;
-      showResult('info', '↪ กำลังทำซ้ำยอด (Redo) ใน Google Sheets...');
-
-      try {
-        const data = await sendPayload({
-          apiKey: el.apiKey.value.trim(),
-          mode: 'set',
-          items: [{
-            categoryId: action.categoryId,
-            accountCode: action.accountCode,
-            fiscalPeriod: currentPeriod,
-            amount: action.newSpend,
-            note: 'Redo รายการล่าสุด (ระบบบริหารงบประมาณและติดตามค่าใช้จ่ายควบคุมได้ 7 ประเภท)'
-          }]
-        });
-
-        if (data.status === 'success' && data.results && data.results[0]) {
-          const r = data.results[0];
-          sheetRedoStack.pop();
-          sheetUndoStack.push(action);
-          saveSheetStacks();
-
-          const catObj = categoriesState.find(c => Number(c.id) === Number(action.categoryId));
-          const accObj = catObj && catObj.accounts.find(a => a.code === r.accountCode);
-          if (accObj) {
-            accObj.spend = normalizeNumber(r.newSpend, action.newSpend);
-            saveCategoriesState();
-          }
-          el.categorySelect.value = String(action.categoryId);
-          populateAccountSelect(action.categoryId, r.accountCode);
-          currentFormSnapshot = readFormSnapshot();
-          renderCategoryCards();
-          updatePreview();
-          renderFullDashboard();
-          const finalSpend = normalizeNumber(r.newSpend, action.newSpend);
-          const accBudget = normalizeNumber(accObj && accObj.budget, 0);
-          const pct = accBudget > 0 ? truncate3((finalSpend / accBudget) * 100) : (finalSpend > 0 ? 999 : 0);
-          const lvl = predictLevel(pct);
-          pushHistory({
-            time: new Date().toLocaleTimeString('th-TH', { hour12: false }),
-            categoryId: action.categoryId,
-            accountCode: r.accountCode,
-            mode: 'redo',
-            amount: finalSpend,
-            levelCode: lvl.code,
-            summary: `Redo • ${lvl.short}`
-          });
-          showResult('ok', `↪ Redo ยอดบัญชี ${r.accountCode} ใน Google Sheets เรียบร้อยแล้ว (ยอดปัจจุบัน: ${formatMoney(finalSpend)})`);
-        } else {
-          showResult('err', 'Redo ไม่สำเร็จ: ' + (data.message || JSON.stringify(data)));
-        }
-      } catch (err) {
-        showResult('err', 'เกิดข้อผิดพลาดในการ Redo: ' + err.message);
-      } finally {
-        updateUndoRedoButtons();
-      }
-    });
-
-    el.form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      saveConfig(false);
-      if (!navigator.onLine) {
-        showResult('err', 'ขณะนี้อุปกรณ์ออฟไลน์ กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่งข้อมูล');
-        return;
-      }
-
-      const fiscalPeriod = applyRealFiscalPeriod();
-      const url = el.webAppUrl.value.trim();
+      const { isUndoOrRedo = false, undoSnapshot = null, redoSnapshot = null, skipHistory = false } = options;
+      const webAppUrl = el.webAppUrl.value.trim();
       const apiKey = el.apiKey.value.trim();
-      const { cat, acc } = getSelectedAccountObj();
-      const accountCode = acc.code.trim();
-      const mode = el.modeSelect.value;
-      const amount = Number(el.amountInput.value);
-      const note = el.noteInput.value.trim();
-
-      if (!url || !Number.isFinite(amount) || amount < 0) {
-        showResult('err', 'กรุณากรอก Web App URL และจำนวนเงินให้ถูกต้อง');
-        return;
-      }
-
-      const accBudget = normalizeNumber(acc.budget, 0);
-      const accSpend = normalizeNumber(acc.spend, 0);
-      const oldPct = accBudget > 0 ? truncate3((accSpend / accBudget) * 100) : (accSpend > 0 ? 999 : 0);
-      const oldLvlPredicted = predictLevel(oldPct);
+      const recorderLabel = getRecorderLabel();
+      if (!webAppUrl) throw new Error('กรุณาระบุ Web App URL');
 
       el.btnSubmit.disabled = true;
-      el.btnSubmit.textContent = 'กำลังบันทึกข้อมูล...';
-      showResult('info', '⚡ กำลังส่งข้อมูลเข้า Google Sheets และประเมินเกณฑ์ KPI รายบัญชีและรายหมวด...');
+      el.btnUndo.disabled = true;
+      el.btnRedo.disabled = true;
+      el.btnSubmit.textContent = 'กำลังบันทึกและส่งแจ้งเตือน...';
+      el.resultBox.innerHTML = '';
+
+      const payloadWithAuth = {
+        ...payloadObj,
+        apiKey,
+        sessionToken: recorderAuth.sessionToken,
+        recorderUsername: recorderAuth.user.username,
+        recorderName: recorderAuth.user.fullName,
+        recorderLabel
+      };
 
       try {
-        const data = await sendPayload({
-          apiKey,
-          mode,
-          items: [{ categoryId: cat.id, accountCode, fiscalPeriod, amount, note }]
+        const res = await fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payloadWithAuth),
+          redirect: 'follow'
         });
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch (_) { throw new Error('รูปแบบคำตอบจาก Apps Script ไม่ใช่ JSON: ' + text.slice(0, 180)); }
 
-        if (data.status === 'success' && Array.isArray(data.results) && data.results.length > 0) {
-          const r = data.results[0];
-          const usagePctVal = truncate3(normalizeNumber(r.usagePct, 0));
-          const newLvlCode = Number(r.kpiLevel || predictLevel(usagePctVal).code);
-          const oldLvlCode = Number(r.previousKpiLevel || oldLvlPredicted.code);
-          const levelChanged = (r.levelChanged !== undefined) ? Boolean(r.levelChanged) : (newLvlCode !== oldLvlCode);
-          const oldLabel = r.previousLevelLabel || oldLvlPredicted.label;
-          const newLabel = r.levelLabel || predictLevel(usagePctVal).label;
-          const nextSpendVal = normalizeNumber(r.newSpend, mode === 'set' ? amount : accSpend + amount);
-          const computedOver = accBudget > 0 ? (nextSpendVal > accBudget) : (nextSpendVal > 0);
-          const overFlag = (r.isOverBudget !== undefined) ? Boolean(r.isOverBudget) : computedOver;
+        if (data.authRequired) {
+          clearRecorderAuth();
+          openLoginModal('entry');
+          throw new Error(data.message || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+        }
+        if (data.status !== 'success') throw new Error(data.message || 'เกิดข้อผิดพลาดจากฝั่งเซิร์ฟเวอร์');
 
-          if (r.previousSpend !== undefined || r.newSpend !== undefined) {
-            const prevSpendVal = normalizeNumber(r.previousSpend, accSpend);
-            sheetUndoStack.push({
-              categoryId: cat.id,
-              accountCode: r.accountCode || accountCode,
-              fiscalPeriod,
-              previousSpend: prevSpendVal,
-              newSpend: nextSpendVal
-            });
-            sheetRedoStack = [];
-            saveSheetStacks();
+        const first = (data.results && data.results[0]) || {};
+        const finalRecorder = (data.recorder && data.recorder.label) || first.recorderLabel || recorderLabel;
+        const cat = categoriesState.find(c => c.id === Number(first.categoryId || payloadObj.categoryId)) || categoriesState[0];
+        const acc = cat.accounts.find(a => a.code === String(first.accountCode || payloadObj.accountCode));
+        const prevSpendBeforeTx = acc ? normalizeNumber(acc.spend, 0) : normalizeNumber(first.previousSpend, 0);
+        const newSpendVal = normalizeNumber(first.newSpend, prevSpendBeforeTx + Number(payloadObj.amount || 0));
 
-            formUndoStack = [];
-            formRedoStack = [];
-            updateUndoRedoButtons();
+        if (acc) {
+          acc.spend = newSpendVal;
+          saveCategoriesState();
+        }
 
-            acc.spend = nextSpendVal;
-            saveCategoriesState();
-            populateAccountSelect(cat.id, r.accountCode || accountCode);
-            currentFormSnapshot = readFormSnapshot();
-            renderCategoryCards();
-            updatePreview();
-            renderFullDashboard();
-          }
-
-          const shouldNotify = levelChanged || (newLvlCode >= 1 && newLvlCode <= 3);
-          const reasons = [];
-          if (levelChanged) reasons.push(`เปลี่ยนระดับ KPI (${oldLabel} → ${newLabel})`);
-          if (newLvlCode >= 1 && newLvlCode <= 3) reasons.push(`ระดับ KPI อยู่ใน${newLabel}`);
-
-          const catAlertObj = Array.isArray(data.categoryAlerts) ? data.categoryAlerts[0] : null;
-          const msg = [
-            '✅ บันทึกค่าใช้จ่ายควบคุมได้ 7 ประเภทสำเร็จ!',
-            `หมวดที่ ${cat.id}: ${cat.name}`,
-            `บัญชี: ${r.accountCode || accountCode} - ${r.accountName || acc.name}`,
-            `รอบงบประมาณ: ${fiscalPeriod}`,
-            `ยอดสะสมเดิม: ${formatMoney(r.previousSpend ?? accSpend)} → ยอดสะสมใหม่: ${formatMoney(nextSpendVal)}`,
-            `สัดส่วนใช้ไป: ${formatPctTrunc3(usagePctVal)} | สถานะ: ${newLabel}${overFlag ? ' (⚠️ เกินงบประมาณ)' : ''}`,
-            catAlertObj ? `ภาพรวมหมวด: ${catAlertObj.levelLabel} (${formatPctTrunc3(normalizeNumber(catAlertObj.usagePct, 0))}) ${catAlertObj.isOverBudget ? '• ⚠️ เกินงบหมวด' : ''}` : '',
-            `แจ้งเตือน (เสียง/สั่น/LINE): ${shouldNotify
-              ? `แจ้งเตือน (${reasons.join(' และ ')}) • ${r.lineAlertSent ? 'ส่งข้อความเข้า LINE เรียบร้อยแล้ว' : 'เด้งแจ้งเตือนบนหน้าจอและส่ง LINE ตามเงื่อนไข'}`
-              : 'ไม่ต้องแจ้งเตือน (ระดับ KPI ไม่เปลี่ยน และไม่อยู่ในระดับ 1–3)'}`
-          ].filter(Boolean).join('\n');
-
-          showResult('ok', msg);
-          pushHistory({
-            time: new Date().toLocaleTimeString('th-TH', { hour12: false }),
-            categoryId: cat.id,
-            accountCode: r.accountCode || accountCode,
-            mode,
-            amount,
-            levelCode: newLvlCode,
-            summary: `${formatPctTrunc3(usagePctVal)} • ${newLabel}`
+        if (!isUndoOrRedo && undoSnapshot) {
+          sheetUndoStack.push({
+            ...undoSnapshot,
+            actualNewSpend: newSpendVal
           });
+          sheetRedoStack = [];
+          saveSheetStacks();
+        } else if (options.fromUndo && redoSnapshot) {
+          sheetRedoStack.push({
+            ...redoSnapshot,
+            actualNewSpend: newSpendVal
+          });
+          saveSheetStacks();
+        } else if (options.fromRedo && undoSnapshot) {
+          sheetUndoStack.push({
+            ...undoSnapshot,
+            actualNewSpend: newSpendVal
+          });
+          saveSheetStacks();
+        }
 
-          if (shouldNotify) {
-            renderBroadcastModal({
-              categoryId: cat.id,
-              categoryName: cat.name,
-              accountCode: r.accountCode || accountCode,
-              accountName: r.accountName || acc.name,
-              fiscalPeriod,
-              oldLevel: oldLvlCode,
-              newLevel: newLvlCode,
-              levelChanged,
-              oldLabel,
-              newLabel,
-              newSpendText: formatMoney(nextSpendVal),
-              usagePctText: formatPctTrunc3(usagePctVal),
-              overFlag
-            }, false);
-          }
-        } else {
-          showResult('err', 'ระบบตอบกลับไม่สำเร็จ: ' + (data.message || JSON.stringify(data)));
+        const budgetVal = acc ? normalizeNumber(acc.budget, 0) : 0;
+        const computedPct = budgetVal > 0 ? truncate3((newSpendVal / budgetVal) * 100) : truncate3(first.usagePct || 0);
+        const computedLvl = predictLevel(computedPct);
+        const oldLvl = predictLevel(budgetVal > 0 ? truncate3((prevSpendBeforeTx / budgetVal) * 100) : 0);
+
+        const newLevelCode = Number(first.kpiLevel || computedLvl.code);
+        const newLevelLabel = first.levelLabel || computedLvl.label;
+        const oldLevelCode = Number(first.previousKpiLevel || oldLvl.code);
+        const oldLevelLabel = first.previousLevelLabel || oldLvl.label;
+        const levelChanged = Boolean(first.levelChanged) || (newLevelCode !== oldLevelCode);
+        const overFlag = Boolean(first.isOverBudget) || (budgetVal > 0 && newSpendVal > budgetVal);
+        const usagePctText = budgetVal > 0 ? formatPctTrunc3(computedPct) : `${Number(first.usagePct || 0).toFixed(3)}%`;
+
+        updatePreview();
+        renderCategoryCards();
+        if (panelDash.classList.contains('active')) renderFullDashboard();
+        updateUndoRedoButtons();
+
+        if (!skipHistory) {
+          pushHistory({
+            time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            categoryId: cat.id,
+            categoryName: cat.name,
+            fiscalPeriod: payloadObj.fiscalPeriod,
+            accountCode: payloadObj.accountCode,
+            accountName: first.accountName || (acc ? acc.name : ''),
+            mode: isUndoOrRedo ? 'set' : payloadObj.mode,
+            amount: isUndoOrRedo ? newSpendVal : Number(payloadObj.amount),
+            recorder: finalRecorder,
+            levelCode: newLevelCode,
+            levelLabel: newLevelLabel
+          });
+        }
+
+        const catAlerts = Array.isArray(data.categoryAlerts) ? data.categoryAlerts : [];
+        const catAlertLines = catAlerts.map(ca =>
+          `• หมวดที่ ${ca.categoryId} (${ca.categoryName}): ใช้ไป ${formatMoney(ca.actualSpend)} / งบ ${formatMoney(ca.budgetAmount)} (${Number(ca.usagePct || 0).toFixed(3)}%) • ${ca.levelLabel}${ca.isOverBudget ? ' [เกินงบหมวด]' : ''}`
+        );
+
+        el.resultBox.innerHTML = `
+          <div class="alert ok">
+            <strong>บันทึกข้อมูลสำเร็จ</strong> (${escapeHtml(data.updatedAt || '')})
+            <br />ผู้บันทึก: <strong>${escapeHtml(finalRecorder)}</strong>
+            <br />หมวดที่ ${escapeHtml(String(cat.id))}: ${escapeHtml(cat.name)}
+            <br />บัญชี: ${escapeHtml(payloadObj.accountCode)} - ${escapeHtml(first.accountName || (acc ? acc.name : ''))}
+            <br />ยอดใช้ไปสะสมใหม่: <strong>${formatMoney(newSpendVal)}</strong> (${escapeHtml(usagePctText)})
+            <br />ระดับ KPI: <strong>${escapeHtml(newLevelLabel)}</strong> ${levelChanged ? `(เปลี่ยนจาก ${escapeHtml(oldLevelLabel)})` : ''} ${overFlag ? '• <strong style="color:#B91C1C;">เกินงบประมาณ</strong>' : ''}
+            <br />แจ้งเตือน LINE (ระดับบัญชี): ${first.lineAlertSent ? `ส่งแล้ว (${first.lineSentCount || 1} เป้าหมาย)` : 'ไม่เข้าเงื่อนไขแจ้งเตือน'}
+            ${catAlertLines.length ? `<br /><strong>สรุปสถานะหมวดที่เกี่ยวข้อง:</strong><br />${catAlertLines.map(escapeHtml).join('<br />')}` : ''}
+          </div>
+        `;
+
+        if (levelChanged || newLevelCode <= 3) {
+          renderBroadcastModal({
+            categoryId: cat.id,
+            categoryName: cat.name,
+            accountCode: payloadObj.accountCode,
+            accountName: first.accountName || (acc ? acc.name : ''),
+            fiscalPeriod: payloadObj.fiscalPeriod,
+            recorderLabel: finalRecorder,
+            oldLevel: oldLevelCode,
+            newLevel: newLevelCode,
+            levelChanged,
+            oldLabel: oldLevelLabel,
+            newLabel: newLevelLabel,
+            newSpendText: formatMoney(newSpendVal),
+            usagePctText,
+            overFlag
+          }, false);
         }
       } catch (err) {
-        showResult(
-          'err',
-          'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message +
-          '\nตรวจสอบว่า Web App ตั้งค่า "Who has access: Anyone" และ Deploy เวอร์ชันล่าสุดแล้วหรือไม่'
-        );
+        el.resultBox.innerHTML = `<div class="alert err">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
       } finally {
         el.btnSubmit.disabled = false;
         el.btnSubmit.textContent = '⚡ บันทึกยอดและแจ้งเตือน LINE';
         updateUndoRedoButtons();
       }
-    });
-
-    async function syncFromSheet(manual = false) {
-      const btn = document.getElementById('btnRefreshDash');
-      try {
-        const baseUrl = el.webAppUrl.value.trim();
-        if (!baseUrl) return;
-        if (manual && btn) {
-          btn.disabled = true;
-          btn.textContent = '⏳ กำลังซิงก์...';
-        }
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${baseUrl}${sep}action=sync&_t=${Date.now()}`, { redirect: 'follow' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await parseJsonSafe(res);
-        if (data.status === 'success' && data.accounts && typeof data.accounts === 'object') {
-          if (data.thresholds && typeof data.thresholds === 'object') {
-            saveKpiThresholdsLocal(data.thresholds);
-            populateThresholdInputs();
-            const syncStEl = document.getElementById('thSyncStatus');
-            if (syncStEl) syncStEl.textContent = 'ซิงก์เกณฑ์ล่าสุดจาก Google Sheets แล้ว';
-          }
-          categoriesState.forEach(cat => {
-            cat.accounts.forEach(acc => {
-              const remoteAcc = data.accounts[acc.code];
-              if (remoteAcc && typeof remoteAcc === 'object') {
-                if (remoteAcc.budget !== undefined) acc.budget = normalizeNumber(remoteAcc.budget, acc.budget);
-                if (remoteAcc.spend !== undefined) acc.spend = normalizeNumber(remoteAcc.spend, acc.spend);
-              }
-            });
-          });
-          applyRealFiscalPeriod();
-          saveCategoriesState();
-          populateAccountSelect(Number(el.categorySelect.value), el.accountSelect.value);
-          renderCategoryCards();
-          updatePreview();
-          renderFullDashboard();
-          document.getElementById('dashLastSync').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH', { hour12: false }) + ' น.';
-        } else if (manual) {
-          alert('ซิงก์ข้อมูลไม่สำเร็จ: ' + (data.message || 'ไม่พบข้อมูลบัญชีจาก Web App'));
-        }
-      } catch (err) {
-        if (manual) {
-          alert('ไม่สามารถซิงก์ข้อมูลจาก Google Sheets ได้: ' + err.message);
-        }
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '🔄 ซิงก์ข้อมูลล่าสุด';
-        }
-      }
     }
 
-    document.getElementById('btnRefreshDash').addEventListener('click', () => syncFromSheet(true));
-
-    const wasUrlAutoUpdated = loadConfig();
-    applyRealFiscalPeriod();
-    populateCategorySelect(1);
-    populateAccountSelect(1, null);
-    currentFormSnapshot = readFormSnapshot();
-    renderCategoryCards();
-    renderHistory();
-    updatePreview();
-    renderFullDashboard();
-    updateUndoRedoButtons();
-    if (wasUrlAutoUpdated) {
-      const syncEl = document.getElementById('dashLastSync');
-      if (syncEl) syncEl.textContent = 'อัปเดต Web App URL เป็นเวอร์ชันล่าสุดอัตโนมัติแล้ว';
-    }
-    syncFromSheet(false);
-
-    // =========================================================================
-    // KPI THRESHOLDS SETTINGS UI & SYNC
-    // =========================================================================
-    const thEls = {
-      l5: document.getElementById('thL5Input'),
-      l4: document.getElementById('thL4Input'),
-      l3: document.getElementById('thL3Input'),
-      l2: document.getElementById('thL2Input'),
-      l1: document.getElementById('thL1Input'),
-      pv5: document.getElementById('thPreviewL5'),
-      pv4: document.getElementById('thPreviewL4'),
-      pv3: document.getElementById('thPreviewL3'),
-      pv2: document.getElementById('thPreviewL2'),
-      pv1: document.getElementById('thPreviewL1'),
-      btnSave: document.getElementById('btnSaveThresholds'),
-      btnReset: document.getElementById('btnResetDefaultThresholds'),
-      resultBox: document.getElementById('thResultBox')
-    };
-
-    function populateThresholdInputs() {
-      if (!thEls.l5) return;
-      thEls.l5.value = kpiThresholds.L5_MAX.toFixed(3);
-      thEls.l4.value = kpiThresholds.L4_MAX.toFixed(3);
-      thEls.l3.value = kpiThresholds.L3_MAX.toFixed(3);
-      thEls.l2.value = kpiThresholds.L2_MAX.toFixed(3);
-      thEls.l1.value = kpiThresholds.L1_MAX.toFixed(3);
-      updateThresholdPreviews();
-    }
-
-    function updateThresholdPreviews() {
-      if (!thEls.l5) return;
-      const v5 = Number(thEls.l5.value);
-      const v4 = Number(thEls.l4.value);
-      const v3 = Number(thEls.l3.value);
-      const v2 = Number(thEls.l2.value);
-      const v1 = Number(thEls.l1.value);
-
-      const f = (n) => Number.isFinite(n) ? truncate3(n).toFixed(3) + '%' : '-%';
-      thEls.pv5.textContent = `≤ ${f(v5)} ได้ระดับ 5 (ดีมาก) เสมอ`;
-      thEls.pv4.textContent = `> ${f(v5)} – ${f(v4)} คิดสัดส่วน 4.999 → 4.000`;
-      thEls.pv3.textContent = `> ${f(v4)} – ${f(v3)} คิดสัดส่วน 3.999 → 3.000`;
-      thEls.pv2.textContent = `> ${f(v3)} – ${f(v2)} คิดสัดส่วน 2.999 → 2.000`;
-      thEls.pv1.textContent = `> ${f(v2)} – ${f(v1)} คิดสัดส่วน 1.999 → 1.000 | เกิน ${f(v1)} ได้ระดับ 1 เสมอ`;
-    }
-
-    [thEls.l5, thEls.l4, thEls.l3, thEls.l2, thEls.l1].forEach(inp => {
-      if (inp) inp.addEventListener('input', updateThresholdPreviews);
-    });
-
-    function showThresholdAlert(type, msg) {
-      if (!thEls.resultBox) return;
-      thEls.resultBox.innerHTML = `<div class="alert ${type}" style="margin-top:12px;">${escapeHtml(msg)}</div>`;
-    }
-
-    async function persistThresholdsToAll(newThObj) {
-      const validated = sanitizeThresholds(newThObj);
-      if (!(Number(newThObj.L5_MAX) > 0 &&
-            Number(newThObj.L4_MAX) > Number(newThObj.L5_MAX) &&
-            Number(newThObj.L3_MAX) > Number(newThObj.L4_MAX) &&
-            Number(newThObj.L2_MAX) > Number(newThObj.L3_MAX) &&
-            Number(newThObj.L1_MAX) > Number(newThObj.L2_MAX))) {
-        showThresholdAlert('err', '❌ ลำดับเกณฑ์ไม่ถูกต้อง: กรุณากรอกตัวเลขให้เรียงจากน้อยไปมาก (ระดับ 5 < ระดับ 4 < ระดับ 3 < ระดับ 2 < ระดับ 1)');
+    el.btnUndo.addEventListener('click', async () => {
+      if (formUndoStack.length > 0) {
+        const currentSnap = readFormSnapshot();
+        const prevSnap = formUndoStack.pop();
+        formRedoStack.push(currentSnap);
+        applyFormSnapshot(prevSnap);
+        updateUndoRedoButtons();
+        el.resultBox.innerHTML = '<div class="alert info">ย้อนกลับการกรอกข้อมูลในฟอร์มเรียบร้อยแล้ว (Undo ฟอร์ม)</div>';
         return;
       }
 
-      saveKpiThresholdsLocal(validated);
-      populateThresholdInputs();
-      renderCategoryCards();
-      updatePreview();
-      renderFullDashboard();
+      if (sheetUndoStack.length === 0) return;
+      const lastTx = sheetUndoStack.pop();
+      saveSheetStacks();
+      updateUndoRedoButtons();
 
-      if (!navigator.onLine) {
-        showThresholdAlert('info', '⚠️ บันทึกเกณฑ์ลงในเครื่องแล้ว (ออฟไลน์) กรุณากดบันทึกอีกครั้งเมื่อเชื่อมต่ออินเทอร์เน็ตเพื่อซิงก์ลง Google Sheets');
+      await sendPayload({
+        categoryId: lastTx.categoryId,
+        fiscalPeriod: el.fiscalPeriod.value,
+        accountCode: lastTx.accountCode,
+        mode: 'set',
+        amount: Number(lastTx.previousSpend),
+        note: `Undo ยอดกลับเป็น ${Number(lastTx.previousSpend).toFixed(2)}`
+      }, {
+        isUndoOrRedo: true,
+        fromUndo: true,
+        redoSnapshot: lastTx
+      });
+    });
+
+    el.btnRedo.addEventListener('click', async () => {
+      if (formRedoStack.length > 0) {
+        const currentSnap = readFormSnapshot();
+        const nextSnap = formRedoStack.pop();
+        formUndoStack.push(currentSnap);
+        applyFormSnapshot(nextSnap);
+        updateUndoRedoButtons();
+        el.resultBox.innerHTML = '<div class="alert info">ทำซ้ำการกรอกข้อมูลในฟอร์มเรียบร้อยแล้ว (Redo ฟอร์ม)</div>';
         return;
       }
 
-      thEls.btnSave.disabled = true;
-      thEls.btnSave.textContent = '⏳ กำลังบันทึกเกณฑ์ลง Google Sheets...';
-      showThresholdAlert('info', '⚡ กำลังอัปเดตเกณฑ์คะแนน KPI ไปยังชีต KPI_Thresholds_Ref และสูตรใน Budget_Master...');
+      if (sheetRedoStack.length === 0) return;
+      const nextTx = sheetRedoStack.pop();
+      saveSheetStacks();
+      updateUndoRedoButtons();
 
-      try {
-        const res = await sendPayload({
-          apiKey: el.apiKey.value.trim(),
-          action: 'updateThresholds',
-          thresholds: validated
-        });
-        if (res.status === 'success') {
-          if (res.thresholds) {
-            saveKpiThresholdsLocal(res.thresholds);
-            populateThresholdInputs();
-            renderCategoryCards();
-            updatePreview();
-            renderFullDashboard();
-          }
-          const syncStEl = document.getElementById('thSyncStatus');
-          if (syncStEl) syncStEl.textContent = 'บันทึกเมื่อ ' + new Date().toLocaleTimeString('th-TH', { hour12: false }) + ' น.';
-          showThresholdAlert('ok',
-            `✅ บันทึกเกณฑ์สัดส่วนการใช้ไป (%) สำเร็จ!\n` +
-            `• จุดระดับ 5 (ดีมาก): ≤ ${kpiThresholds.L5_MAX.toFixed(3)}%\n` +
-            `• จุดระดับ 4 (ดี): ${kpiThresholds.L4_MAX.toFixed(3)}% (ช่วง > ${kpiThresholds.L5_MAX.toFixed(3)}% – ${kpiThresholds.L4_MAX.toFixed(3)}%)\n` +
-            `• จุดระดับ 3 (ปกติ): ${kpiThresholds.L3_MAX.toFixed(3)}% (ช่วง > ${kpiThresholds.L4_MAX.toFixed(3)}% – ${kpiThresholds.L3_MAX.toFixed(3)}%)\n` +
-            `• จุดระดับ 2 (ต่ำ): ${kpiThresholds.L2_MAX.toFixed(3)}% (ช่วง > ${kpiThresholds.L3_MAX.toFixed(3)}% – ${kpiThresholds.L2_MAX.toFixed(3)}%)\n` +
-            `• จุดระดับ 1 (ต่ำมาก): > ${kpiThresholds.L1_MAX.toFixed(3)}% (ช่วง > ${kpiThresholds.L2_MAX.toFixed(3)}% – ${kpiThresholds.L1_MAX.toFixed(3)}%)\n` +
-            `ระบบปรับแถบหลอดแสดงผล KPI และสูตรคำนวณสัดส่วนใน Google Sheets เรียบร้อยแล้ว`
-          );
-        } else {
-          showThresholdAlert('err', 'บันทึกไม่สำเร็จ: ' + (res.message || JSON.stringify(res)));
+      await sendPayload({
+        categoryId: nextTx.categoryId,
+        fiscalPeriod: el.fiscalPeriod.value,
+        accountCode: nextTx.accountCode,
+        mode: 'set',
+        amount: Number(nextTx.actualNewSpend),
+        note: `Redo ยอดกลับเป็น ${Number(nextTx.actualNewSpend).toFixed(2)}`
+      }, {
+        isUndoOrRedo: true,
+        fromRedo: true,
+        undoSnapshot: nextTx
+      });
+    });
+
+    el.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isRecorderAuthorized()) {
+        openLoginModal('entry');
+        return;
+      }
+      const { cat, acc } = getSelectedCategoryAndAccount();
+      const amountNum = Number(el.amountInput.value);
+      if (isNaN(amountNum)) {
+        el.resultBox.innerHTML = '<div class="alert err">กรุณากรอกจำนวนเงินให้ถูกต้อง</div>';
+        return;
+      }
+      const prevSpend = normalizeNumber(acc.spend, 0);
+      const modeVal = el.modeSelect.value;
+      const expectedNewSpend = modeVal === 'set' ? amountNum : prevSpend + amountNum;
+
+      await sendPayload({
+        categoryId: cat.id,
+        fiscalPeriod: el.fiscalPeriod.value,
+        accountCode: el.accountSelect.value,
+        mode: modeVal,
+        amount: amountNum,
+        note: el.noteInput.value.trim()
+      }, {
+        isUndoOrRedo: false,
+        undoSnapshot: {
+          categoryId: cat.id,
+          accountCode: el.accountSelect.value,
+          previousSpend: prevSpend,
+          actualNewSpend: expectedNewSpend
         }
-      } catch (err) {
-        showThresholdAlert('err', 'เกิดข้อผิดพลาดในการเชื่อมต่อ Google Sheets: ' + err.message);
-      } finally {
-        thEls.btnSave.disabled = false;
-        thEls.btnSave.textContent = '💾 บันทึกเกณฑ์ KPI ลง Google Sheets';
-      }
-    }
-
-    if (thEls.btnSave) {
-      thEls.btnSave.addEventListener('click', () => {
-        persistThresholdsToAll({
-          L5_MAX: Number(thEls.l5.value),
-          L4_MAX: Number(thEls.l4.value),
-          L3_MAX: Number(thEls.l3.value),
-          L2_MAX: Number(thEls.l2.value),
-          L1_MAX: Number(thEls.l1.value)
-        });
       });
-    }
+    });
 
-    if (thEls.btnReset) {
-      thEls.btnReset.addEventListener('click', () => {
-        if (!confirm('ยืนยันคืนค่าเกณฑ์สัดส่วนการใช้ไป (%) กลับเป็นค่ามาตรฐาน (75.000 / 83.334 / 91.667 / 100.000 / 108.333)?')) return;
-        persistThresholdsToAll({ ...DEFAULT_KPI_THRESHOLDS });
-      });
-    }
-
-    populateThresholdInputs();
-    syncProgressBarScaleUI();
-
-    const LIFF_ID = '2013019908-8MLurmTy';
-
-    function resolveLastParam(searchParams, key) {
-      if (!searchParams) return null;
-      const values = searchParams.getAll(key);
-      return values.length > 0 ? values[values.length - 1] : null;
-    }
-
-    function extractParamsFromRawString(rawStr) {
-      if (!rawStr) return new URLSearchParams();
-      const str = String(rawStr).trim();
-      const qIdx = str.indexOf('?');
-      if (qIdx !== -1) {
-        return new URLSearchParams(str.slice(qIdx + 1));
-      }
-      if (str.includes('=')) {
-        return new URLSearchParams(str.replace(/^[?#&]+/, ''));
-      }
-      return new URLSearchParams();
-    }
-
-    (async function initLiffAndNavigation() {
+    async function initLiffAndNavigation() {
       const params = new URLSearchParams(window.location.search);
-      const hashParams = extractParamsFromRawString(window.location.hash);
+      let targetTab = params.get('tab') || 'dash';
+      let targetCat = params.get('cat');
 
-      let targetTab = resolveLastParam(params, 'tab') || resolveLastParam(hashParams, 'tab');
-      let targetCat = resolveLastParam(params, 'cat') || resolveLastParam(hashParams, 'cat');
-
-      if (typeof liff !== 'undefined' && LIFF_ID) {
-        try {
-          await liff.init({ liffId: LIFF_ID });
-
-          const liffState = resolveLastParam(params, 'liff.state');
-          if (liffState) {
-            const innerParams = extractParamsFromRawString(liffState);
-            const innerTab = resolveLastParam(innerParams, 'tab');
-            const innerCat = resolveLastParam(innerParams, 'cat');
-            if (innerTab) targetTab = innerTab;
-            if (innerCat) targetCat = innerCat;
+      try {
+        if (window.liff && typeof liff.init === 'function') {
+          await liff.init({ liffId: '2013019908-8MLurmTy' });
+          const rawLiffState = params.get('liff.state');
+          if (rawLiffState) {
+            const decoded = decodeURIComponent(rawLiffState);
+            const qIndex = decoded.indexOf('?');
+            const stateParams = new URLSearchParams(qIndex >= 0 ? decoded.slice(qIndex) : decoded);
+            if (stateParams.get('tab')) targetTab = stateParams.get('tab');
+            if (stateParams.get('cat')) targetCat = stateParams.get('cat');
           }
-        } catch (err) {
-          console.warn('LIFF init warning:', err);
         }
-      }
+      } catch (_) {}
 
-      const tabLower = String(targetTab || '').trim().toLowerCase();
-      const isDashboardTab = (tabLower === 'dash' || tabLower === 'dashboard' || tabLower === 'kpi');
-      const isEntryTab = (tabLower === 'entry' || tabLower === 'main' || tabLower === 'record');
-      const isSettingsTab = (tabLower === 'settings' || tabLower === 'secondary' || tabLower === 'history');
-
-      const catNum = Number(targetCat);
-      const hasValidCat = Number.isInteger(catNum) && catNum >= 1 && catNum <= 7;
-
-      if (hasValidCat) {
-        activeHighlightCatId = catNum;
-        el.categorySelect.value = String(catNum);
-        populateAccountSelect(catNum, null);
+      if (targetCat && /^[1-7]$/.test(String(targetCat).trim())) {
+        el.categorySelect.value = String(targetCat).trim();
+        populateAccountSelect(Number(targetCat));
         renderCategoryCards();
         updatePreview();
-        recordFormChange();
       }
 
-      if (isDashboardTab) {
-        switchTab('dash');
-      } else if (isEntryTab) {
-        switchTab('entry');
-      } else if (isSettingsTab) {
-        switchTab('settings');
-      } else if (hasValidCat) {
-        switchTab('entry');
+      // เริ่มต้นเปิดหน้าแดชบอร์ด KPI ได้ฟรี หากลิงก์ระบุ ?tab=entry จะเปิดหน้าต่างล็อกอินก่อนเข้าบันทึก
+      if (targetTab === 'entry' || targetTab === 'main' || targetTab === 'record') {
+        if (isRecorderAuthorized()) {
+          activateTabDomOnly('entry');
+        } else {
+          activateTabDomOnly('dash');
+          openLoginModal('entry');
+        }
+      } else if (targetTab === 'settings' || targetTab === 'secondary' || targetTab === 'history') {
+        activateTabDomOnly('settings');
       } else {
-        switchTab('dash');
+        activateTabDomOnly('dash');
       }
-    })();
+    }
 
-    setInterval(() => {
-      const prevVal = el.fiscalPeriod.value;
-      const nextVal = applyRealFiscalPeriod();
-      if (prevVal !== nextVal) updatePreview();
-    }, 60000);
+    loadCfg();
+    applyKpiScaleVisuals();
+    applyRealFiscalPeriod();
+    populateCategorySelect();
+    populateAccountSelect(Number(el.categorySelect.value || 1));
+    renderCategoryCards();
+    updatePreview();
+    currentFormSnapshot = readFormSnapshot();
+    updateUndoRedoButtons();
+    updateRecorderUI();
+    renderHistory();
+    renderFullDashboard();
+    syncLiveDataFromSheet(false);
+    initLiffAndNavigation();
   </script>
 </body>
 </html>
