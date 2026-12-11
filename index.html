@@ -594,14 +594,22 @@
     }
 
     .lbl-pos {
-      position: absolute;
-      top: 0;
-      transform: translateX(-50%);
-      white-space: nowrap;
-      text-align: center;
-      line-height: 1.25;
-    }
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.25;
+}
 
+/* ย้ายเฉพาะข้อความ "ระดับ 1 (>108.333%)" ข้อความเดียว */
+#lblScaleL1 {
+  transform: translateX(-25%);
+}
+/* ย้ายเฉพาะข้อความ "ระดับ 2 (100.000%)" ข้อความเดียว */
+#lblScaleL2 {
+  transform: translateX(-45%);
+}
     @media (max-width: 780px) {
       .scale-single-track {
         height: auto;
