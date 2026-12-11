@@ -578,7 +578,7 @@
     .scale-single-track {
       position: relative;
       height: 24px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: rgba(255, 255, 255, 0.94);
       margin-bottom: 14px;
     }
@@ -659,7 +659,6 @@
     }
     .history-time { font-weight: 700; color: var(--pea-purple); background: rgba(199, 145, 27, 0.18); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; }
 
-
     .th-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -685,19 +684,6 @@
       color: var(--text-muted);
       margin-top: 5px;
       font-weight: 500;
-    }
-    .th-summary-strip {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: #2B0726;
-      color: #fff;
-      font-size: 0.78rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      align-items: center;
-      border: 1px solid var(--pea-gold-border);
     }
 
     .broadcast-backdrop {
@@ -808,7 +794,7 @@
                 <circle cx="0" cy="0" r="7" fill="#74045F" stroke="#F3C64F" stroke-width="2.5" />
               </g>
             </svg>
-            <div class="gauge-val-big" id="dashTotalPct">0.00%</div>
+            <div class="gauge-val-big" id="dashTotalPct">0.000%</div>
             <div class="gauge-sub-text" id="dashSpendVsBudget">ใช้ไป 0.00 / งบสะสม 0.00 ฿</div>
           </div>
           <div class="status-matrix">
@@ -1003,20 +989,20 @@
 
             <div class="progress-track">
               <div class="progress-fill" id="pvBar"></div>
-              <div class="tick-mark" id="tickL5" style="left: 38%;" title="ระดับ 5 (≤75%)"></div>
-              <div class="tick-mark" id="tickL4" style="left: 51%;" title="ระดับ 4 (83.334%)"></div>
-              <div class="tick-mark" id="tickL3" style="left: 64%;" title="ระดับ 3 (91.667%)"></div>
-              <div class="tick-mark" id="tickL2" style="left: 77%;" title="ระดับ 2 (100.000%)"></div>
-              <div class="tick-mark" id="tickL1" style="left: 90%;" title="ระดับ 1 (>108.333%)"></div>
+              <div class="tick-mark" id="tickL5" style="left: 34%;" title="ระดับ 5 (≤75%)"></div>
+              <div class="tick-mark" id="tickL4" style="left: 47%;" title="ระดับ 4 (83.334%)"></div>
+              <div class="tick-mark" id="tickL3" style="left: 60%;" title="ระดับ 3 (91.667%)"></div>
+              <div class="tick-mark" id="tickL2" style="left: 72%;" title="ระดับ 2 (100.000%)"></div>
+              <div class="tick-mark" id="tickL1" style="left: 83%;" title="ระดับ 1 (>108.333%)"></div>
             </div>
 
             <div class="scale-single-track">
               <span class="lbl-0-left">0%</span>
-              <span class="lbl-pos" id="lblScaleL5" style="left: 38%; color: #86EFAC; font-weight: 700;">ระดับ 5 (≤75%)</span>
-              <span class="lbl-pos" id="lblScaleL4" style="left: 51%; color: #93C5FD; font-weight: 600;">ระดับ 4 (83.334%)</span>
-              <span class="lbl-pos" id="lblScaleL3" style="left: 64%; color: #FDE047; font-weight: 600;">ระดับ 3 (91.667%)</span>
-              <span class="lbl-pos" id="lblScaleL2" style="left: 77%; color: #FDBA74; font-weight: 600;">ระดับ 2 (100.000%)</span>
-              <span class="lbl-pos" id="lblScaleL1" style="left: 90%; color: #FCA5A5; font-weight: 600;">ระดับ 1 (&gt;108.333%)</span>
+              <span class="lbl-pos" id="lblScaleL5" style="left: 34%; color: #86EFAC; font-weight: 700;">ระดับ 5 (≤75%)</span>
+              <span class="lbl-pos" id="lblScaleL4" style="left: 47%; color: #93C5FD; font-weight: 600;">ระดับ 4 (83.334%)</span>
+              <span class="lbl-pos" id="lblScaleL3" style="left: 60%; color: #FDE047; font-weight: 600;">ระดับ 3 (91.667%)</span>
+              <span class="lbl-pos" id="lblScaleL2" style="left: 72%; color: #FDBA74; font-weight: 600;">ระดับ 2 (100.000%)</span>
+              <span class="lbl-pos" id="lblScaleL1" style="left: 83%; color: #FCA5A5; font-weight: 600;">ระดับ 1 (&gt;108.333%)</span>
             </div>
 
             <div class="metrics-grid">
@@ -1106,7 +1092,7 @@
         </div>
 
         <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 10px;">
-          กำหนดจุดแบ่งสัดส่วนการใช้จ่ายสะสม (%) ระบบจะคำนวณระดับ KPI แบบต่อเนื่องตามสัดส่วน (ทศนิยม 3 ตำแหน่ง) พร้อมปรับ<strong>แถบหลอดแสดงผล KPI</strong>, การแจ้งเตือน LINE และสูตรใน Google Sheets ให้สอดคล้องกันอัตโนมัติ
+          กำหนดจุดแบ่งสัดส่วนการใช้จ่ายสะสม (%) ระบบจะคำนวณระดับ KPI แบบต่อเนื่องตามสัดส่วน (ตัดทศนิยม 3 ตำแหน่ง ไม่ปัดขึ้น/ปัดลง) พร้อมปรับ<strong>แถบหลอดแสดงผล KPI</strong>, การแจ้งเตือน LINE และสูตรใน Google Sheets ให้สอดคล้องกันอัตโนมัติ
         </p>
 
         <div class="th-grid">
@@ -1326,6 +1312,18 @@
       L1_MAX: 108.333
     };
 
+    // ตัดทศนิยมตำแหน่งที่ 3 โดยไม่ปัดขึ้นหรือปัดลง
+    function truncate3(num) {
+      const n = Number(num);
+      if (!Number.isFinite(n)) return 0;
+      const truncated = Math.trunc(n * 1000) / 1000;
+      return Object.is(truncated, -0) ? 0 : truncated;
+    }
+
+    function formatPctTrunc3(num) {
+      return truncate3(num).toFixed(3) + '%';
+    }
+
     function sanitizeThresholds(raw) {
       const src = raw || {};
       const l5 = Number(src.L5_MAX);
@@ -1333,7 +1331,6 @@
       const l3 = Number(src.L3_MAX);
       let l2 = Number(src.L2_MAX);
       let l1 = Number(src.L1_MAX ?? src.L1_MIN);
-      // รองรับข้อมูลเก่าที่มีแค่ 4 ค่า (75 / 83.334 / 91.667 / 108.333)
       if (Number.isFinite(l2) && !Number.isFinite(l1) && l2 > 100.001) {
         l1 = l2;
         l2 = 100.000;
@@ -1342,11 +1339,11 @@
           Number.isFinite(l2) && Number.isFinite(l1) &&
           l5 > 0 && l4 > l5 && l3 > l4 && l2 > l3 && l1 > l2) {
         return {
-          L5_MAX: Number(l5.toFixed(3)),
-          L4_MAX: Number(l4.toFixed(3)),
-          L3_MAX: Number(l3.toFixed(3)),
-          L2_MAX: Number(l2.toFixed(3)),
-          L1_MAX: Number(l1.toFixed(3))
+          L5_MAX: truncate3(l5),
+          L4_MAX: truncate3(l4),
+          L3_MAX: truncate3(l3),
+          L2_MAX: truncate3(l2),
+          L1_MAX: truncate3(l1)
         };
       }
       return { ...DEFAULT_KPI_THRESHOLDS };
@@ -1757,7 +1754,7 @@
           if (acc.code.toLowerCase().includes(qLower) || acc.name.toLowerCase().includes(qLower)) {
             const b = normalizeNumber(acc.budget, 0);
             const s = normalizeNumber(acc.spend, 0);
-            const p = b > 0 ? (s / b) * 100 : (s > 0 ? 999 : 0);
+            const p = b > 0 ? truncate3((s / b) * 100) : (s > 0 ? 999 : 0);
             const isOver = (b > 0 && s > b) || (b <= 0 && s > 0);
             acMatches.push({
               catId: cat.id,
@@ -1947,23 +1944,15 @@
     function formatThresholdPct(val, fixed3 = true) {
       const num = Number(val);
       if (!Number.isFinite(num)) return '0%';
+      const tVal = truncate3(num);
       if (!fixed3) {
-        return (Number.isInteger(num) ? num.toString() : num.toFixed(3).replace(/\.?0+$/, '')) + '%';
+        return (Number.isInteger(tVal) ? tVal.toString() : tVal.toFixed(3).replace(/\.?0+$/, '')) + '%';
       }
-      return num.toFixed(3) + '%';
+      return tVal.toFixed(3) + '%';
     }
 
-    /**
-     * คำนวณคะแนนระดับ KPI แบบสัดส่วนต่อเนื่อง (ทศนิยม 3 ตำแหน่ง) ตามเกณฑ์ที่กำหนด:
-     * 1. <= L5_MAX (75%) -> 5.000 แสดง "ระดับ 5 (ดีมาก)"
-     * 2. > L5_MAX - L4_MAX (83.334%) -> ลดเชิงเส้นจาก 5.000 ลงมาที่ 4.000 แสดง "ระดับ 4.xxx (ดี)"
-     * 3. > L4_MAX - L3_MAX (91.667%) -> ลดเชิงเส้นจาก 4.000 ลงมาที่ 3.000 แสดง "ระดับ 3.xxx (ปกติ)"
-     * 4. > L3_MAX - L2_MAX (100.000%) -> ลดเชิงเส้นจาก 3.000 ลงมาที่ 2.000 แสดง "ระดับ 2.xxx (ต่ำ)"
-     * 5. > L2_MAX - L1_MAX (108.333%) -> ลดเชิงเส้นจาก 2.000 ลงมาที่ 1.000 แสดง "ระดับ 1.xxx (ต่ำมาก)"
-     * 6. > L1_MAX (108.333%) -> 1.000 แสดง "ระดับ 1.000 (ต่ำมาก)" (หรือระดับ 1)
-     */
     function predictLevel(pct) {
-      const p = Number(pct) || 0;
+      const p = truncate3(pct);
       const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
 
       if (p <= t.L5_MAX) {
@@ -1978,7 +1967,7 @@
       }
       if (p <= t.L4_MAX) {
         const rawScore = 5.0 - ((p - t.L5_MAX) / (t.L4_MAX - t.L5_MAX)) * 1.0;
-        const score = Number(rawScore.toFixed(3));
+        const score = truncate3(rawScore);
         const scoreText = score.toFixed(3);
         return {
           code: 4,
@@ -1991,7 +1980,7 @@
       }
       if (p <= t.L3_MAX) {
         const rawScore = 4.0 - ((p - t.L4_MAX) / (t.L3_MAX - t.L4_MAX)) * 1.0;
-        const score = Number(rawScore.toFixed(3));
+        const score = truncate3(rawScore);
         const scoreText = score.toFixed(3);
         return {
           code: 3,
@@ -2004,7 +1993,7 @@
       }
       if (p <= t.L2_MAX) {
         const rawScore = 3.0 - ((p - t.L3_MAX) / (t.L2_MAX - t.L3_MAX)) * 1.0;
-        const score = Number(rawScore.toFixed(3));
+        const score = truncate3(rawScore);
         const scoreText = score.toFixed(3);
         return {
           code: 2,
@@ -2017,7 +2006,7 @@
       }
       if (p <= t.L1_MAX) {
         const rawScore = 2.0 - ((p - t.L2_MAX) / (t.L1_MAX - t.L2_MAX)) * 1.0;
-        const score = Number(rawScore.toFixed(3));
+        const score = truncate3(rawScore);
         const scoreText = score.toFixed(3);
         return {
           code: 1,
@@ -2038,21 +2027,16 @@
       };
     }
 
-    /**
-     * ตำแหน่งขีดแบ่งทั้ง 5 จุดบนแถบหลอด Progress Bar
-     * สอดคล้องกับป้ายกำกับด้านล่าง:
-     * ระดับ 5 (≤75%) | ระดับ 4 (83.334%) | ระดับ 3 (91.667%) | ระดับ 2 (100.000%) | ระดับ 1 (>108.333%)
-     */
     const SCALE_STOPS = {
-      posL5: 38,
-      posL4: 51,
-      posL3: 64,
-      posL2: 77,
-      posL1: 90
+      posL5: 34,
+      posL4: 47,
+      posL3: 60,
+      posL2: 72,
+      posL1: 83
     };
 
     function computeProgressBarWidth(pct) {
-      const p = Math.max(0, Number(pct) || 0);
+      const p = Math.max(0, truncate3(pct));
       const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
       const st = SCALE_STOPS;
 
@@ -2118,7 +2102,7 @@
     function getCategoryTotals(cat) {
       const budget = cat.accounts.reduce((acc, a) => acc + normalizeNumber(a.budget, 0), 0);
       const spend = cat.accounts.reduce((acc, a) => acc + normalizeNumber(a.spend, 0), 0);
-      const pct = budget > 0 ? (spend / budget) * 100 : (spend > 0 ? 999 : 0);
+      const pct = budget > 0 ? truncate3((spend / budget) * 100) : (spend > 0 ? 999 : 0);
       const over = budget > 0 ? (spend > budget) : (spend > 0);
       return { budget, spend, pct, over, lvl: predictLevel(pct) };
     }
@@ -2127,7 +2111,7 @@
       const arc = document.getElementById(arcId);
       const needle = document.getElementById(needleId);
       if (!arc || !needle) return;
-      const clamped = Math.max(0, Math.min(maxScale, normalizeNumber(pct, 0)));
+      const clamped = Math.max(0, Math.min(maxScale, truncate3(pct)));
       const ratio = clamped / maxScale;
       const totalLen = 276.5;
       arc.style.strokeDashoffset = String(totalLen * (1 - ratio));
@@ -2153,7 +2137,7 @@
           totalAccounts++;
           const b = normalizeNumber(acc.budget, 0);
           const s = normalizeNumber(acc.spend, 0);
-          const p = b > 0 ? (s / b) * 100 : (s > 0 ? 999 : 0);
+          const p = b > 0 ? truncate3((s / b) * 100) : (s > 0 ? 999 : 0);
           const isOver = (b > 0 && s > b) || (b <= 0 && s > 0);
           const lvl = predictLevel(p);
           if (isOver || lvl.code <= 3) {
@@ -2172,12 +2156,12 @@
         return { cat, t };
       });
 
-      const overallPct = grandBudget > 0 ? (grandSpend / grandBudget) * 100 : 0;
+      const overallPct = grandBudget > 0 ? truncate3((grandSpend / grandBudget) * 100) : 0;
       const overallLvl = predictLevel(overallPct);
       const remain = grandBudget - grandSpend;
 
       setGauge('gaugeArc1', 'gaugeNeedle1', overallPct, Math.max(100, Math.ceil((kpiThresholds.L1_MAX || 108.333) * 1.1)));
-      document.getElementById('dashTotalPct').textContent = overallPct.toFixed(2) + '%';
+      document.getElementById('dashTotalPct').textContent = formatPctTrunc3(overallPct);
       document.getElementById('dashTotalPct').style.color = overallLvl.color;
       document.getElementById('dashSpendVsBudget').textContent = `ใช้ไป ${formatMoney(grandSpend)} / งบสะสม ${formatMoney(grandBudget)}`;
       document.getElementById('dashKpiLevelText').textContent = overallLvl.label;
@@ -2187,7 +2171,7 @@
       document.getElementById('dashRemainText').textContent = formatMoney(remain);
 
       const safeAccCount = totalAccounts - overAccountsList.filter(x => x.isOver).length;
-      const safePct = totalAccounts > 0 ? (safeAccCount / totalAccounts) * 100 : 100;
+      const safePct = totalAccounts > 0 ? truncate3((safeAccCount / totalAccounts) * 100) : 100;
       setGauge('gaugeArc2', 'gaugeNeedle2', safePct, 100);
       document.getElementById('dashSafeRatio').textContent = `${safeAccCount} / ${totalAccounts}`;
       const overOnlyCount = overAccountsList.filter(x => x.isOver).length;
@@ -2213,7 +2197,7 @@
             <div class="dash-cat-nums">
               <span>งบสะสม: <strong>${formatMoney(t.budget)}</strong></span>
               <span>ใช้จริง: <strong>${formatMoney(t.spend)}</strong></span>
-              <span>สัดส่วน: <strong style="color:${t.over ? '#B91C1C' : '#1E101D'};">${t.pct > 900 ? 'ไม่มีงบตั้งไว้' : t.pct.toFixed(2) + '%'}</strong></span>
+              <span>สัดส่วน: <strong style="color:${t.over ? '#B91C1C' : '#1E101D'};">${t.pct > 900 ? 'ไม่มีงบตั้งไว้' : formatPctTrunc3(t.pct)}</strong></span>
             </div>
           </div>
         `;
@@ -2274,7 +2258,7 @@
       const pageItems = filtered.slice(startIdx, endIdx);
 
       tbody.innerHTML = pageItems.map(item => {
-        const pctText = item.pct > 900 ? 'เกินงบ (งบ 0)' : item.pct.toFixed(2) + '%';
+        const pctText = item.pct > 900 ? 'เกินงบ (งบ 0)' : formatPctTrunc3(item.pct);
         return `
         <tr>
           <td><strong>${escapeHtml(item.code)}</strong></td>
@@ -2340,7 +2324,7 @@
       const labels = catSummaries.map(x => `หมวด ${x.cat.id}`);
       const budgets = catSummaries.map(x => Number(x.t.budget.toFixed(2)));
       const spends = catSummaries.map(x => Number(x.t.spend.toFixed(2)));
-      const pcts = catSummaries.map(x => x.t.pct > 200 ? 150 : Number(x.t.pct.toFixed(2)));
+      const pcts = catSummaries.map(x => x.t.pct > 200 ? 150 : truncate3(x.t.pct));
       const barColors = catSummaries.map(x => x.t.lvl.color);
 
       const ctxTrend = document.getElementById('trendChart').getContext('2d');
@@ -2457,7 +2441,7 @@
         const t = getCategoryTotals(cat);
         const isActive = Number(cat.id) === activeId ? 'active' : '';
         const overCls = t.over ? 'over-flag' : '';
-        const pctDisplay = t.pct > 900 ? 'เกินงบ' : t.pct.toFixed(1) + '%';
+        const pctDisplay = t.pct > 900 ? 'เกินงบ' : formatPctTrunc3(t.pct);
         return `
           <div class="cat-card ${isActive} ${overCls}" data-cat-id="${cat.id}">
             <div class="top-row">
@@ -2500,14 +2484,14 @@
       const mode = el.modeSelect.value;
 
       const newSpend = mode === 'set' ? amount : baseSpend + amount;
-      const pct = budget > 0 ? (newSpend / budget) * 100 : (newSpend > 0 ? 999 : 0);
+      const pct = budget > 0 ? truncate3((newSpend / budget) * 100) : (newSpend > 0 ? 999 : 0);
       const lvl = predictLevel(pct);
       const isOver = budget > 0 ? (newSpend > budget) : (newSpend > 0);
 
       el.pvTitle.textContent = `⚡ ประมาณการสถานะ KPI • บัญชี ${acc.code}`;
       el.pvBudget.textContent = formatMoney(budget);
       el.pvNewSpend.textContent = formatMoney(newSpend);
-      el.pvPct.textContent = pct > 900 ? 'งบ 0 (เกินงบ)' : pct.toFixed(3) + '%';
+      el.pvPct.textContent = pct > 900 ? 'งบ 0 (เกินงบ)' : formatPctTrunc3(pct);
       el.pvBadge.textContent = lvl.label + (isOver ? ' • เกินงบ' : '');
       el.pvBadge.className = 'kpi-pill lvl-' + lvl.code;
 
@@ -2517,7 +2501,7 @@
       el.pvBar.style.background = `linear-gradient(90deg, #C7911B, ${lvl.color})`;
 
       const catTotals = getCategoryTotals(cat);
-      const catPctText = catTotals.pct > 900 ? 'งบ 0' : catTotals.pct.toFixed(2) + '%';
+      const catPctText = catTotals.pct > 900 ? 'งบ 0' : formatPctTrunc3(catTotals.pct);
       el.catSummaryLine.innerHTML =
         `<strong>ภาพรวมหมวดที่ ${cat.id} (${escapeHtml(cat.name)}):</strong> งบสะสม ${formatMoney(catTotals.budget)} | ใช้ไป ${formatMoney(catTotals.spend)} (${escapeHtml(catPctText)}) ` +
         (catTotals.over ? '• <span style="color:#FCA5A5;font-weight:700;">⚠️ หมวดนี้เกินงบประมาณ</span>' : '');
@@ -2747,7 +2731,7 @@
           renderFullDashboard();
           const finalSpend = normalizeNumber(r.newSpend, action.previousSpend);
           const accBudget = normalizeNumber(accObj && accObj.budget, 0);
-          const pct = accBudget > 0 ? (finalSpend / accBudget) * 100 : (finalSpend > 0 ? 999 : 0);
+          const pct = accBudget > 0 ? truncate3((finalSpend / accBudget) * 100) : (finalSpend > 0 ? 999 : 0);
           const lvl = predictLevel(pct);
           pushHistory({
             time: new Date().toLocaleTimeString('th-TH', { hour12: false }),
@@ -2821,7 +2805,7 @@
           renderFullDashboard();
           const finalSpend = normalizeNumber(r.newSpend, action.newSpend);
           const accBudget = normalizeNumber(accObj && accObj.budget, 0);
-          const pct = accBudget > 0 ? (finalSpend / accBudget) * 100 : (finalSpend > 0 ? 999 : 0);
+          const pct = accBudget > 0 ? truncate3((finalSpend / accBudget) * 100) : (finalSpend > 0 ? 999 : 0);
           const lvl = predictLevel(pct);
           pushHistory({
             time: new Date().toLocaleTimeString('th-TH', { hour12: false }),
@@ -2867,7 +2851,7 @@
 
       const accBudget = normalizeNumber(acc.budget, 0);
       const accSpend = normalizeNumber(acc.spend, 0);
-      const oldPct = accBudget > 0 ? (accSpend / accBudget) * 100 : (accSpend > 0 ? 999 : 0);
+      const oldPct = accBudget > 0 ? truncate3((accSpend / accBudget) * 100) : (accSpend > 0 ? 999 : 0);
       const oldLvlPredicted = predictLevel(oldPct);
 
       el.btnSubmit.disabled = true;
@@ -2883,7 +2867,7 @@
 
         if (data.status === 'success' && Array.isArray(data.results) && data.results.length > 0) {
           const r = data.results[0];
-          const usagePctVal = normalizeNumber(r.usagePct, 0);
+          const usagePctVal = truncate3(normalizeNumber(r.usagePct, 0));
           const newLvlCode = Number(r.kpiLevel || predictLevel(usagePctVal).code);
           const oldLvlCode = Number(r.previousKpiLevel || oldLvlPredicted.code);
           const levelChanged = (r.levelChanged !== undefined) ? Boolean(r.levelChanged) : (newLvlCode !== oldLvlCode);
@@ -2930,8 +2914,8 @@
             `บัญชี: ${r.accountCode || accountCode} - ${r.accountName || acc.name}`,
             `รอบงบประมาณ: ${fiscalPeriod}`,
             `ยอดสะสมเดิม: ${formatMoney(r.previousSpend ?? accSpend)} → ยอดสะสมใหม่: ${formatMoney(nextSpendVal)}`,
-            `สัดส่วนใช้ไป: ${usagePctVal.toFixed(3)}% | สถานะ: ${newLabel}${overFlag ? ' (⚠️ เกินงบประมาณ)' : ''}`,
-            catAlertObj ? `ภาพรวมหมวด: ${catAlertObj.levelLabel} (${normalizeNumber(catAlertObj.usagePct, 0).toFixed(2)}%) ${catAlertObj.isOverBudget ? '• ⚠️ เกินงบหมวด' : ''}` : '',
+            `สัดส่วนใช้ไป: ${formatPctTrunc3(usagePctVal)} | สถานะ: ${newLabel}${overFlag ? ' (⚠️ เกินงบประมาณ)' : ''}`,
+            catAlertObj ? `ภาพรวมหมวด: ${catAlertObj.levelLabel} (${formatPctTrunc3(normalizeNumber(catAlertObj.usagePct, 0))}) ${catAlertObj.isOverBudget ? '• ⚠️ เกินงบหมวด' : ''}` : '',
             `แจ้งเตือน (เสียง/สั่น/LINE): ${shouldNotify
               ? `แจ้งเตือน (${reasons.join(' และ ')}) • ${r.lineAlertSent ? 'ส่งข้อความเข้า LINE เรียบร้อยแล้ว' : 'เด้งแจ้งเตือนบนหน้าจอและส่ง LINE ตามเงื่อนไข'}`
               : 'ไม่ต้องแจ้งเตือน (ระดับ KPI ไม่เปลี่ยน และไม่อยู่ในระดับ 1–3)'}`
@@ -2945,7 +2929,7 @@
             mode,
             amount,
             levelCode: newLvlCode,
-            summary: `${usagePctVal.toFixed(3)}% • ${newLabel}`
+            summary: `${formatPctTrunc3(usagePctVal)} • ${newLabel}`
           });
 
           if (shouldNotify) {
@@ -2961,7 +2945,7 @@
               oldLabel,
               newLabel,
               newSpendText: formatMoney(nextSpendVal),
-              usagePctText: usagePctVal.toFixed(3) + '%',
+              usagePctText: formatPctTrunc3(usagePctVal),
               overFlag
             }, false);
           }
@@ -3087,7 +3071,7 @@
       const v2 = Number(thEls.l2.value);
       const v1 = Number(thEls.l1.value);
 
-      const f = (n) => Number.isFinite(n) ? n.toFixed(3) + '%' : '-%';
+      const f = (n) => Number.isFinite(n) ? truncate3(n).toFixed(3) + '%' : '-%';
       thEls.pv5.textContent = `≤ ${f(v5)} ได้ระดับ 5 (ดีมาก) เสมอ`;
       thEls.pv4.textContent = `> ${f(v5)} – ${f(v4)} คิดสัดส่วน 4.999 → 4.000`;
       thEls.pv3.textContent = `> ${f(v4)} – ${f(v3)} คิดสัดส่วน 3.999 → 3.000`;
