@@ -659,6 +659,47 @@
     }
     .history-time { font-weight: 700; color: var(--pea-purple); background: rgba(199, 145, 27, 0.18); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; }
 
+
+    .th-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) { .th-grid { grid-template-columns: 1fr; } }
+    .th-box {
+      background: #FAF6FA;
+      border: 1.5px solid #E5D5E3;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .th-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .th-range-preview {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+    .th-summary-strip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #2B0726;
+      color: #fff;
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      border: 1px solid var(--pea-gold-border);
+    }
+
     .broadcast-backdrop {
       position: fixed; inset: 0; background: rgba(12, 2, 11, 0.82); backdrop-filter: blur(8px);
       z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
@@ -962,20 +1003,20 @@
 
             <div class="progress-track">
               <div class="progress-fill" id="pvBar"></div>
-              <div class="tick-mark" style="left: 40%;" title="ระดับ 5 (≤75%)"></div>
-              <div class="tick-mark" style="left: 52%;" title="ระดับ 4 (83.3%)"></div>
-              <div class="tick-mark" style="left: 64%;" title="ระดับ 3 (91.7%)"></div>
-              <div class="tick-mark" style="left: 76%;" title="ระดับ 2 (100%)"></div>
-              <div class="tick-mark" style="left: 88%;" title="ระดับ 1 (>108.3%)"></div>
+              <div class="tick-mark" id="tickL5" style="left: 38%;" title="ระดับ 5"></div>
+              <div class="tick-mark" id="tickL4" style="left: 51%;" title="ระดับ 4"></div>
+              <div class="tick-mark" id="tickL3" style="left: 64%;" title="ระดับ 3"></div>
+              <div class="tick-mark" id="tick100" style="left: 76%;" title="100% (เต็มงบ)"></div>
+              <div class="tick-mark" id="tickL2" style="left: 88%;" title="ระดับ 2 / ระดับ 1"></div>
             </div>
 
             <div class="scale-single-track">
               <span class="lbl-0-left">0%</span>
-              <span class="lbl-pos" style="left: 40%; color: #86EFAC; font-weight: 700;">ระดับ 5 (≤75%)</span>
-              <span class="lbl-pos" style="left: 52%; color: #93C5FD; font-weight: 600;">ระดับ 4 (83.3%)</span>
-              <span class="lbl-pos" style="left: 64%; color: #FDE047; font-weight: 600;">ระดับ 3 (91.7%)</span>
-              <span class="lbl-pos" style="left: 76%; color: #FDBA74; font-weight: 600;">ระดับ 2 (100%)</span>
-              <span class="lbl-pos" style="left: 88%; color: #FCA5A5; font-weight: 600;">ระดับ 1 (&gt;108.3%)</span>
+              <span class="lbl-pos" id="lblScaleL5" style="left: 38%; color: #86EFAC; font-weight: 700;">ระดับ 5 (≤75%)</span>
+              <span class="lbl-pos" id="lblScaleL4" style="left: 51%; color: #93C5FD; font-weight: 600;">ระดับ 4 (≤83.3%)</span>
+              <span class="lbl-pos" id="lblScaleL3" style="left: 64%; color: #FDE047; font-weight: 600;">ระดับ 3 (≤91.7%)</span>
+              <span class="lbl-pos" id="lblScale100" style="left: 76%; color: #E2E8F0; font-weight: 600;">100% (เต็มงบ)</span>
+              <span class="lbl-pos" id="lblScaleL1" style="left: 88%; color: #FCA5A5; font-weight: 600;">ระดับ 1 (&gt;108.3%)</span>
             </div>
 
             <div class="metrics-grid">
@@ -1056,6 +1097,66 @@
 
           <div class="hint">ระบบบันทึกค่าการเชื่อมต่อ อัปเดต Web App URL ตามเวอร์ชันล่าสุดอัตโนมัติ และเก็บข้อมูลยอดเบิกจ่ายและประวัติไว้ใน Local Storage</div>
         </div>
+      </section>
+
+      <section class="card" id="kpiThresholdCard">
+        <div class="card-header">
+          <h2 class="card-title">🎯 ตั้งค่าเกณฑ์สัดส่วนการใช้ไป (%) สำหรับระดับคะแนน KPI (1–5)</h2>
+          <span style="font-size:0.76rem;color:var(--text-muted);" id="thSyncStatus">ซิงก์กับชีต KPI_Thresholds_Ref</span>
+        </div>
+
+        <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 10px;">
+          กำหนดเพดานสัดส่วนการใช้จ่ายสะสม (%) ของแต่ละปีงบประมาณ ระบบจะปรับ<strong>แถบหลอดแสดงผล KPI</strong>, การแจ้งเตือน LINE และสูตรในชีต <code>KPI_Thresholds_Ref</code> / <code>Budget_Master</code> ให้สอดคล้องกันอัตโนมัติ
+        </p>
+
+        <div class="th-grid">
+          <div class="th-box">
+            <div class="th-box-head">
+              <span class="kpi-pill lvl-5" style="font-size:0.76rem;padding:2px 10px;">ระดับ 5 (ดีมาก)</span>
+              <span style="font-size:0.74rem;color:var(--text-muted);">เพดานสูงสุด (%)</span>
+            </div>
+            <input type="number" id="thL5Input" step="0.001" min="0.001" max="500" value="75.000" />
+            <div class="th-range-preview" id="thPreviewL5">เงื่อนไข: ใช้ไป ≤ 75.000%</div>
+          </div>
+
+          <div class="th-box">
+            <div class="th-box-head">
+              <span class="kpi-pill lvl-4" style="font-size:0.76rem;padding:2px 10px;">ระดับ 4 (ดี)</span>
+              <span style="font-size:0.74rem;color:var(--text-muted);">เพดานสูงสุด (%)</span>
+            </div>
+            <input type="number" id="thL4Input" step="0.001" min="0.001" max="500" value="83.334" />
+            <div class="th-range-preview" id="thPreviewL4">เงื่อนไข: &gt; 75.000% – 83.334%</div>
+          </div>
+
+          <div class="th-box">
+            <div class="th-box-head">
+              <span class="kpi-pill lvl-3" style="font-size:0.76rem;padding:2px 10px;">ระดับ 3 (ปกติ)</span>
+              <span style="font-size:0.74rem;color:var(--text-muted);">เพดานสูงสุด (%)</span>
+            </div>
+            <input type="number" id="thL3Input" step="0.001" min="0.001" max="500" value="91.667" />
+            <div class="th-range-preview" id="thPreviewL3">เงื่อนไข: &gt; 83.334% – 91.667%</div>
+          </div>
+
+          <div class="th-box">
+            <div class="th-box-head">
+              <span class="kpi-pill lvl-2" style="font-size:0.76rem;padding:2px 10px;">ระดับ 2 (ต่ำ / รอยต่อ)</span>
+              <span style="font-size:0.74rem;color:var(--text-muted);">เพดานสูงสุด (%)</span>
+            </div>
+            <input type="number" id="thL2Input" step="0.001" min="0.001" max="500" value="108.333" />
+            <div class="th-range-preview" id="thPreviewL2">เงื่อนไข: &gt; 91.667% – 108.333%</div>
+          </div>
+        </div>
+
+        <div class="th-summary-strip" id="thSummaryStrip">
+          <span class="kpi-pill lvl-1" style="font-size:0.74rem;padding:2px 10px;">ระดับ 1 (ต่ำมาก / วิกฤต)</span>
+          <span id="thPreviewL1">คำนวณอัตโนมัติ: ใช้ไป &gt; 108.333% ของงบประมาณ</span>
+        </div>
+
+        <div class="actions" style="margin-top:14px;">
+          <button type="button" class="btn-submit" id="btnSaveThresholds" style="flex:1;min-width:210px;">💾 บันทึกเกณฑ์ KPI ลง Google Sheets</button>
+          <button type="button" class="btn-outline" id="btnResetDefaultThresholds">↺ คืนค่ามาตรฐาน (75 / 83.334 / 91.667 / 108.333)</button>
+        </div>
+        <div id="thResultBox"></div>
       </section>
 
       <section class="card">
@@ -1211,6 +1312,51 @@
     const STORAGE_DATA = 'pea_7cat_data_v2';
     const STORAGE_SHEET_UNDO = 'pea_7cat_sheet_undo_v1';
     const STORAGE_SHEET_REDO = 'pea_7cat_sheet_redo_v1';
+    const STORAGE_THRESHOLDS = 'pea_7cat_thresholds_v1';
+
+    const DEFAULT_KPI_THRESHOLDS = {
+      L5_MAX: 75.000,
+      L4_MAX: 83.334,
+      L3_MAX: 91.667,
+      L2_MAX: 108.333,
+      L1_MIN: 108.333
+    };
+
+    function sanitizeThresholds(raw) {
+      const src = raw || {};
+      const l5 = Number(src.L5_MAX);
+      const l4 = Number(src.L4_MAX);
+      const l3 = Number(src.L3_MAX);
+      const l2 = Number(src.L2_MAX ?? src.L1_MIN);
+      if (Number.isFinite(l5) && Number.isFinite(l4) && Number.isFinite(l3) && Number.isFinite(l2) &&
+          l5 > 0 && l4 > l5 && l3 > l4 && l2 > l3) {
+        return {
+          L5_MAX: Number(l5.toFixed(3)),
+          L4_MAX: Number(l4.toFixed(3)),
+          L3_MAX: Number(l3.toFixed(3)),
+          L2_MAX: Number(l2.toFixed(3)),
+          L1_MIN: Number(l2.toFixed(3))
+        };
+      }
+      return { ...DEFAULT_KPI_THRESHOLDS };
+    }
+
+    function loadKpiThresholds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_THRESHOLDS);
+        if (raw) return sanitizeThresholds(JSON.parse(raw));
+      } catch (_) {}
+      return { ...DEFAULT_KPI_THRESHOLDS };
+    }
+
+    let kpiThresholds = loadKpiThresholds();
+
+    function saveKpiThresholdsLocal(th) {
+      kpiThresholds = sanitizeThresholds(th);
+      try {
+        localStorage.setItem(STORAGE_THRESHOLDS, JSON.stringify(kpiThresholds));
+      } catch (_) {}
+    }
 
     const THAI_SHORT_MONTHS = [
       'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
@@ -1787,12 +1933,131 @@
       return n.toFixed(0);
     }
 
+    function formatThresholdPct(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '0%';
+      return (Number.isInteger(num) ? num.toString() : num.toFixed(3).replace(/\.?0+$/, '')) + '%';
+    }
+
     function predictLevel(pct) {
-      if (pct > 108.333) return { code: 1, short: 'ระดับ 1', label: 'ระดับ 1 (ต่ำมาก)', color: '#EF4444' };
-      if (pct <= 75.000) return { code: 5, short: 'ระดับ 5', label: 'ระดับ 5 (ดีมาก)', color: '#22C55E' };
-      if (pct <= 83.334) return { code: 4, short: 'ระดับ 4', label: 'ระดับ 4 (ดี)', color: '#3B82F6' };
-      if (pct <= 91.667) return { code: 3, short: 'ระดับ 3', label: 'ระดับ 3 (ปกติ)', color: '#FACC15' };
+      const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
+      if (pct > t.L2_MAX) return { code: 1, short: 'ระดับ 1', label: 'ระดับ 1 (ต่ำมาก)', color: '#EF4444' };
+      if (pct <= t.L5_MAX) return { code: 5, short: 'ระดับ 5', label: 'ระดับ 5 (ดีมาก)', color: '#22C55E' };
+      if (pct <= t.L4_MAX) return { code: 4, short: 'ระดับ 4', label: 'ระดับ 4 (ดี)', color: '#3B82F6' };
+      if (pct <= t.L3_MAX) return { code: 3, short: 'ระดับ 3', label: 'ระดับ 3 (ปกติ)', color: '#FACC15' };
       return { code: 2, short: 'ระดับ 2', label: 'ระดับ 2 (ต่ำ)', color: '#F97316' };
+    }
+
+    /**
+     * คำนวณตำแหน่งเปอร์เซ็นต์บนหลอด Progress Bar (0 - 100%)
+     * โดยให้จุดแบ่งขีด (Tick Marks) สอดคล้องกับเกณฑ์ kpiThresholds ที่ตั้งค่าไว้จริง
+     */
+    function getDynamicScaleStops() {
+      const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
+      // จัดวางตำแหน่งขีดบนหลอดแบบ分段 (Piecewise Linear) เพื่อให้ทุกช่วงมองเห็นชัดเจนและตรงกับป้ายกำกับ
+      // กรณี L2_MAX > 100 (เช่น 108.333%) จะแสดงทั้งจุด 100% และจุด L2_MAX
+      // กรณี L2_MAX <= 100 (เช่น 100% หรือ 95%) จะจัดเรียง L5 -> L4 -> L3 -> L2 ตามสัดส่วน
+      if (t.L2_MAX > 100.001) {
+        return {
+          hasSeparate100: true,
+          posL5: 38,
+          posL4: 51,
+          posL3: 64,
+          pos100: 76,
+          posL2: 88
+        };
+      }
+      return {
+        hasSeparate100: false,
+        posL5: 40,
+        posL4: 56,
+        posL3: 72,
+        pos100: 88,
+        posL2: 88
+      };
+    }
+
+    function computeProgressBarWidth(pct) {
+      const p = Math.max(0, Number(pct) || 0);
+      const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
+      const st = getDynamicScaleStops();
+
+      if (p <= t.L5_MAX) {
+        return t.L5_MAX > 0 ? (p / t.L5_MAX) * st.posL5 : 0;
+      }
+      if (p <= t.L4_MAX) {
+        return st.posL5 + ((p - t.L5_MAX) / (t.L4_MAX - t.L5_MAX)) * (st.posL4 - st.posL5);
+      }
+      if (p <= t.L3_MAX) {
+        return st.posL4 + ((p - t.L4_MAX) / (t.L3_MAX - t.L4_MAX)) * (st.posL3 - st.posL4);
+      }
+      if (st.hasSeparate100) {
+        if (p <= 100.000) {
+          return st.posL3 + ((p - t.L3_MAX) / (100.000 - t.L3_MAX)) * (st.pos100 - st.posL3);
+        }
+        if (p <= t.L2_MAX) {
+          return st.pos100 + ((p - 100.000) / (t.L2_MAX - 100.000)) * (st.posL2 - st.pos100);
+        }
+        const overflowSpan = Math.max(10, t.L2_MAX * 0.12);
+        return Math.min(100, st.posL2 + ((p - t.L2_MAX) / overflowSpan) * (100 - st.posL2));
+      } else {
+        if (p <= t.L2_MAX) {
+          return st.posL3 + ((p - t.L3_MAX) / (t.L2_MAX - t.L3_MAX)) * (st.posL2 - st.posL3);
+        }
+        const overflowSpan = Math.max(10, t.L2_MAX * 0.12);
+        return Math.min(100, st.posL2 + ((p - t.L2_MAX) / overflowSpan) * (100 - st.posL2));
+      }
+    }
+
+    function syncProgressBarScaleUI() {
+      const t = kpiThresholds || DEFAULT_KPI_THRESHOLDS;
+      const st = getDynamicScaleStops();
+
+      const tickL5 = document.getElementById('tickL5');
+      const tickL4 = document.getElementById('tickL4');
+      const tickL3 = document.getElementById('tickL3');
+      const tick100 = document.getElementById('tick100');
+      const tickL2 = document.getElementById('tickL2');
+
+      const lblL5 = document.getElementById('lblScaleL5');
+      const lblL4 = document.getElementById('lblScaleL4');
+      const lblL3 = document.getElementById('lblScaleL3');
+      const lbl100 = document.getElementById('lblScale100');
+      const lblL1 = document.getElementById('lblScaleL1');
+
+      if (!tickL5 || !lblL5) return;
+
+      tickL5.style.left = st.posL5 + '%';
+      tickL4.style.left = st.posL4 + '%';
+      tickL3.style.left = st.posL3 + '%';
+      tickL2.style.left = st.posL2 + '%';
+
+      lblL5.style.left = st.posL5 + '%';
+      lblL5.textContent = `ระดับ 5 (≤${formatThresholdPct(t.L5_MAX)})`;
+
+      lblL4.style.left = st.posL4 + '%';
+      lblL4.textContent = `ระดับ 4 (≤${formatThresholdPct(t.L4_MAX)})`;
+
+      lblL3.style.left = st.posL3 + '%';
+      lblL3.textContent = `ระดับ 3 (≤${formatThresholdPct(t.L3_MAX)})`;
+
+      lblL1.style.left = st.posL2 + '%';
+      lblL1.textContent = `ระดับ 1 (>${formatThresholdPct(t.L2_MAX)})`;
+
+      if (st.hasSeparate100) {
+        tick100.style.display = '';
+        tick100.style.left = st.pos100 + '%';
+        lbl100.style.display = '';
+        lbl100.style.left = st.pos100 + '%';
+        lbl100.textContent = '100% (เต็มงบ)';
+      } else {
+        tick100.style.display = 'none';
+        lbl100.style.display = '';
+        lbl100.style.left = st.posL2 + '%';
+        lbl100.textContent = `ระดับ 2 (≤${formatThresholdPct(t.L2_MAX)})`;
+        // เลื่อนป้ายระดับ 1 ไปไว้ชิดขวาเพื่อไม่ให้ซ้อนกับระดับ 2 เมื่อไม่มีจุด 100% แยก
+        lblL1.style.left = '96%';
+      }
     }
 
     function getCategoryTotals(cat) {
@@ -1856,7 +2121,7 @@
       const overallLvl = predictLevel(overallPct);
       const remain = grandBudget - grandSpend;
 
-      setGauge('gaugeArc1', 'gaugeNeedle1', overallPct, 120);
+      setGauge('gaugeArc1', 'gaugeNeedle1', overallPct, Math.max(100, Math.ceil((kpiThresholds.L2_MAX || 108.333) * 1.1)));
       document.getElementById('dashTotalPct').textContent = overallPct.toFixed(2) + '%';
       document.getElementById('dashTotalPct').style.color = overallLvl.color;
       document.getElementById('dashSpendVsBudget').textContent = `ใช้ไป ${formatMoney(grandSpend)} / งบสะสม ${formatMoney(grandBudget)}`;
@@ -2191,15 +2456,8 @@
       el.pvBadge.textContent = lvl.label + (isOver ? ' • เกินงบ' : '');
       el.pvBadge.className = 'kpi-pill lvl-' + lvl.code;
 
-      const barWidth = (() => {
-        const p = Math.max(0, Number(pct) || 0);
-        if (p <= 75.000) return (p / 75.000) * 40;
-        if (p <= 83.334) return 40 + ((p - 75.000) / (83.334 - 75.000)) * 12;
-        if (p <= 91.667) return 52 + ((p - 83.334) / (91.667 - 83.334)) * 12;
-        if (p <= 100.000) return 64 + ((p - 91.667) / (100.000 - 91.667)) * 12;
-        if (p <= 108.333) return 76 + ((p - 100.000) / (108.333 - 100.000)) * 12;
-        return Math.min(100, 88 + ((p - 108.333) / 11.667) * 12);
-      })();
+      syncProgressBarScaleUI();
+      const barWidth = computeProgressBarWidth(pct);
       el.pvBar.style.width = barWidth + '%';
       el.pvBar.style.background = `linear-gradient(90deg, #C7911B, ${lvl.color})`;
 
@@ -2682,6 +2940,12 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await parseJsonSafe(res);
         if (data.status === 'success' && data.accounts && typeof data.accounts === 'object') {
+          if (data.thresholds && typeof data.thresholds === 'object') {
+            saveKpiThresholdsLocal(data.thresholds);
+            populateThresholdInputs();
+            const syncStEl = document.getElementById('thSyncStatus');
+            if (syncStEl) syncStEl.textContent = 'ซิงก์เกณฑ์ล่าสุดจาก Google Sheets แล้ว';
+          }
           categoriesState.forEach(cat => {
             cat.accounts.forEach(acc => {
               const remoteAcc = data.accounts[acc.code];
@@ -2730,6 +2994,145 @@
       if (syncEl) syncEl.textContent = 'อัปเดต Web App URL เป็นเวอร์ชันล่าสุดอัตโนมัติแล้ว';
     }
     syncFromSheet(false);
+
+    // =========================================================================
+    // KPI THRESHOLDS SETTINGS UI & SYNC
+    // =========================================================================
+    const thEls = {
+      l5: document.getElementById('thL5Input'),
+      l4: document.getElementById('thL4Input'),
+      l3: document.getElementById('thL3Input'),
+      l2: document.getElementById('thL2Input'),
+      pv5: document.getElementById('thPreviewL5'),
+      pv4: document.getElementById('thPreviewL4'),
+      pv3: document.getElementById('thPreviewL3'),
+      pv2: document.getElementById('thPreviewL2'),
+      pv1: document.getElementById('thPreviewL1'),
+      btnSave: document.getElementById('btnSaveThresholds'),
+      btnReset: document.getElementById('btnResetDefaultThresholds'),
+      resultBox: document.getElementById('thResultBox')
+    };
+
+    function populateThresholdInputs() {
+      if (!thEls.l5) return;
+      thEls.l5.value = kpiThresholds.L5_MAX.toFixed(3);
+      thEls.l4.value = kpiThresholds.L4_MAX.toFixed(3);
+      thEls.l3.value = kpiThresholds.L3_MAX.toFixed(3);
+      thEls.l2.value = kpiThresholds.L2_MAX.toFixed(3);
+      updateThresholdPreviews();
+    }
+
+    function updateThresholdPreviews() {
+      if (!thEls.l5) return;
+      const v5 = Number(thEls.l5.value);
+      const v4 = Number(thEls.l4.value);
+      const v3 = Number(thEls.l3.value);
+      const v2 = Number(thEls.l2.value);
+
+      const f = (n) => Number.isFinite(n) ? n.toFixed(3) + '%' : '-%';
+      thEls.pv5.textContent = `เงื่อนไข: ใช้ไป ≤ ${f(v5)}`;
+      thEls.pv4.textContent = `เงื่อนไข: > ${f(v5)} – ${f(v4)}`;
+      thEls.pv3.textContent = `เงื่อนไข: > ${f(v4)} – ${f(v3)}`;
+      thEls.pv2.textContent = `เงื่อนไข: > ${f(v3)} – ${f(v2)}`;
+      thEls.pv1.textContent = `คำนวณอัตโนมัติ: ใช้ไป > ${f(v2)} ของงบประมาณ`;
+    }
+
+    [thEls.l5, thEls.l4, thEls.l3, thEls.l2].forEach(inp => {
+      if (inp) inp.addEventListener('input', updateThresholdPreviews);
+    });
+
+    function showThresholdAlert(type, msg) {
+      if (!thEls.resultBox) return;
+      thEls.resultBox.innerHTML = `<div class="alert ${type}" style="margin-top:12px;">${escapeHtml(msg)}</div>`;
+    }
+
+    async function persistThresholdsToAll(newThObj) {
+      const validated = sanitizeThresholds(newThObj);
+      if (!(Number(newThObj.L5_MAX) > 0 &&
+            Number(newThObj.L4_MAX) > Number(newThObj.L5_MAX) &&
+            Number(newThObj.L3_MAX) > Number(newThObj.L4_MAX) &&
+            Number(newThObj.L2_MAX) > Number(newThObj.L3_MAX))) {
+        showThresholdAlert('err', '❌ ลำดับเกณฑ์ไม่ถูกต้อง: กรุณากรอกตัวเลขให้เรียงจากน้อยไปมาก (ระดับ 5 < ระดับ 4 < ระดับ 3 < ระดับ 2)');
+        return;
+      }
+
+      saveKpiThresholdsLocal(validated);
+      populateThresholdInputs();
+      renderCategoryCards();
+      updatePreview();
+      renderFullDashboard();
+
+      if (!navigator.onLine) {
+        showThresholdAlert('info', '⚠️ บันทึกเกณฑ์ลงในเครื่องแล้ว (ออฟไลน์) กรุณากดบันทึกอีกครั้งเมื่อเชื่อมต่ออินเทอร์เน็ตเพื่อซิงก์ลง Google Sheets');
+        return;
+      }
+
+      thEls.btnSave.disabled = true;
+      thEls.btnSave.textContent = '⏳ กำลังบันทึกเกณฑ์ลง Google Sheets...';
+      showThresholdAlert('info', '⚡ กำลังอัปเดตเกณฑ์คะแนน KPI ไปยังชีต KPI_Thresholds_Ref และสูตรใน Budget_Master...');
+
+      try {
+        const res = await sendPayload({
+          apiKey: el.apiKey.value.trim(),
+          action: 'updateThresholds',
+          thresholds: validated
+        });
+        if (res.status === 'success') {
+          if (res.thresholds) {
+            saveKpiThresholdsLocal(res.thresholds);
+            populateThresholdInputs();
+            renderCategoryCards();
+            updatePreview();
+            renderFullDashboard();
+          }
+          const syncStEl = document.getElementById('thSyncStatus');
+          if (syncStEl) syncStEl.textContent = 'บันทึกเมื่อ ' + new Date().toLocaleTimeString('th-TH', { hour12: false }) + ' น.';
+          showThresholdAlert('ok',
+            `✅ บันทึกเกณฑ์สัดส่วนการใช้ไป (%) สำเร็จ!
+` +
+            `• ระดับ 5 (ดีมาก): ≤ ${kpiThresholds.L5_MAX.toFixed(3)}%
+` +
+            `• ระดับ 4 (ดี): > ${kpiThresholds.L5_MAX.toFixed(3)}% – ${kpiThresholds.L4_MAX.toFixed(3)}%
+` +
+            `• ระดับ 3 (ปกติ): > ${kpiThresholds.L4_MAX.toFixed(3)}% – ${kpiThresholds.L3_MAX.toFixed(3)}%
+` +
+            `• ระดับ 2 (ต่ำ): > ${kpiThresholds.L3_MAX.toFixed(3)}% – ${kpiThresholds.L2_MAX.toFixed(3)}%
+` +
+            `• ระดับ 1 (ต่ำมาก): > ${kpiThresholds.L2_MAX.toFixed(3)}%
+` +
+            `ระบบปรับแถบหลอดแสดงผล KPI และสูตรใน Google Sheets เรียบร้อยแล้ว`
+          );
+        } else {
+          showThresholdAlert('err', 'บันทึกไม่สำเร็จ: ' + (res.message || JSON.stringify(res)));
+        }
+      } catch (err) {
+        showThresholdAlert('err', 'เกิดข้อผิดพลาดในการเชื่อมต่อ Google Sheets: ' + err.message);
+      } finally {
+        thEls.btnSave.disabled = false;
+        thEls.btnSave.textContent = '💾 บันทึกเกณฑ์ KPI ลง Google Sheets';
+      }
+    }
+
+    if (thEls.btnSave) {
+      thEls.btnSave.addEventListener('click', () => {
+        persistThresholdsToAll({
+          L5_MAX: Number(thEls.l5.value),
+          L4_MAX: Number(thEls.l4.value),
+          L3_MAX: Number(thEls.l3.value),
+          L2_MAX: Number(thEls.l2.value)
+        });
+      });
+    }
+
+    if (thEls.btnReset) {
+      thEls.btnReset.addEventListener('click', () => {
+        if (!confirm('ยืนยันคืนค่าเกณฑ์สัดส่วนการใช้ไป (%) กลับเป็นค่ามาตรฐาน (75.000 / 83.334 / 91.667 / 108.333)?')) return;
+        persistThresholdsToAll({ ...DEFAULT_KPI_THRESHOLDS });
+      });
+    }
+
+    populateThresholdInputs();
+    syncProgressBarScaleUI();
 
     const LIFF_ID = '2013019908-8MLurmTy';
 
