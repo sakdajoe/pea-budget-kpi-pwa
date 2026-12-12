@@ -1555,43 +1555,38 @@
     }
 
     /* ========================================================================
-     * RECORDER AUTHENTICATION STATE
+     * RECORDER AUTHENTICATION STATE (บังคับกรอกใหม่ทุกครั้งที่เปิดหน้าเว็บ)
      * ======================================================================== */
-    let recorderAuth = loadRecorderAuth();
+    let recorderAuth = null;
     let pendingTargetTabAfterLogin = null;
 
+    // ล้างเซสชันเก่าที่เคยค้างใน Storage ของเบราว์เซอร์เมื่อเริ่มโหลดหน้า
+    (function purgePersistedAuthOnLoad() {
+      try { sessionStorage.removeItem(STORAGE_AUTH); } catch (_) {}
+      try { localStorage.removeItem(STORAGE_AUTH); } catch (_) {}
+    })();
+
     function loadRecorderAuth() {
-      try {
-        const raw = sessionStorage.getItem(STORAGE_AUTH) || localStorage.getItem(STORAGE_AUTH);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.sessionToken || !parsed.user || !parsed.expiresAt) return null;
-        if (Date.now() > Number(parsed.expiresAt)) {
-          clearRecorderAuth();
-          return null;
-        }
-        return parsed;
-      } catch (_) {
-        return null;
-      }
+      return null;
     }
 
     function saveRecorderAuth(authObj) {
-      recorderAuth = authObj;
-      try {
-        const serialized = JSON.stringify(authObj);
-        sessionStorage.setItem(STORAGE_AUTH, serialized);
-        localStorage.setItem(STORAGE_AUTH, serialized);
-      } catch (_) {}
+      if (!authObj || !authObj.sessionToken || !authObj.user) {
+        recorderAuth = null;
+        updateRecorderUI();
+        return;
+      }
+      recorderAuth = {
+        ...authObj,
+        expiresAt: authObj.expiresAt || (Date.now() + 8 * 3600 * 1000)
+      };
       updateRecorderUI();
     }
 
     function clearRecorderAuth() {
       recorderAuth = null;
-      try {
-        sessionStorage.removeItem(STORAGE_AUTH);
-        localStorage.removeItem(STORAGE_AUTH);
-      } catch (_) {}
+      try { sessionStorage.removeItem(STORAGE_AUTH); } catch (_) {}
+      try { localStorage.removeItem(STORAGE_AUTH); } catch (_) {}
       updateRecorderUI();
     }
 
