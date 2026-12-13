@@ -784,6 +784,36 @@
     }
     .login-header h3 { margin: 0; font-size: 1.08rem; font-weight: 700; }
     .login-header p { margin: 4px 0 0; font-size: 0.78rem; color: rgba(255, 255, 255, 0.85); }
+
+    /* >>> วาง CSS ของ .login-target-banner ตรงนี้ <<< */
+    .login-target-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FDF4FF;
+      border: 1.5px solid var(--pea-purple);
+      border-left: 5px solid var(--pea-gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      color: var(--pea-purple-deep);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .login-target-banner .target-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .login-target-banner strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--pea-purple);
+    }
+    .login-target-banner span {
+      font-size: 0.78rem;
+      color: #4A2B47;
+    }
+
     .login-body { padding: 20px; }
 
     /* ชั้นที่ 2: 3-Level Duplicate Confirm Modal */
@@ -1347,6 +1377,15 @@
         <p>กรอก User และ Password ที่ได้รับสิทธิอนุญาตก่อนเข้าบันทึกข้อมูล (ดูแดชบอร์ด KPI ได้ฟรี)</p>
       </div>
       <form class="login-body" id="loginForm">
+        <!-- >>> วางกล่องแจ้งเตือนเป้าหมายหมวดตรงนี้ <<< -->
+        <div class="login-target-banner" id="loginTargetBanner" role="status" aria-live="polite">
+          <span class="target-icon">📌</span>
+          <div>
+            <strong id="loginTargetCategoryTitle">หลังเข้าสู่ระบบจะเปิด: แท็บ บันทึกเบิกจ่าย (หมวดที่ 1)</strong>
+            <span id="loginTargetCategorySub">หมวด: ค่าล่วงเวลา</span>
+          </div>
+        </div>
+
         <div class="field">
           <label for="loginUsername">ชื่อผู้ใช้งาน (User)</label>
           <input type="text" id="loginUsername" placeholder="กรอก User ของผู้บันทึก" autocomplete="username" required />
@@ -1630,8 +1669,22 @@
       }
     }
 
-    function openLoginModal(targetTabAfterSuccess = 'entry') {
+    function updateLoginTargetBanner(catIdOverride = null) {
+      const titleEl = document.getElementById('loginTargetCategoryTitle');
+      const subEl = document.getElementById('loginTargetCategorySub');
+      if (!titleEl || !subEl) return;
+
+      const rawCat = catIdOverride || el.categorySelect.value || '1';
+      const catNum = /^[1-7]$/.test(String(rawCat).trim()) ? Number(String(rawCat).trim()) : 1;
+      const catObj = categoriesState.find(c => Number(c.id) === catNum) || categoriesState[0];
+
+      titleEl.textContent = `หลังเข้าสู่ระบบจะเปิด: แท็บ บันทึกเบิกจ่าย (หมวดที่ ${catNum})`;
+      subEl.textContent = catObj ? `หมวด: ${catObj.name}` : '';
+    }
+
+    function openLoginModal(targetTabAfterSuccess = 'entry', catIdOverride = null) {
       pendingTargetTabAfterLogin = targetTabAfterSuccess;
+      updateLoginTargetBanner(catIdOverride);
       const errBox = document.getElementById('loginErrorBox');
       if (errBox) {
         errBox.style.display = 'none';
@@ -1838,20 +1891,30 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function switchTab(targetTab) {
-      const normalizedRaw = String(targetTab || 'dash').toLowerCase();
-      const normalized = (normalizedRaw === 'main' || normalizedRaw === 'entry' || normalizedRaw === 'record')
-        ? 'entry'
-        : ((normalizedRaw === 'secondary' || normalizedRaw === 'settings' || normalizedRaw === 'history') ? 'settings' : 'dash');
+    function switchTab(targetTab, targetCat = null) {
+  const normalizedRaw = String(targetTab || 'dash').toLowerCase();
+  const normalized = (normalizedRaw === 'main' || normalizedRaw === 'entry' || normalizedRaw === 'record')
+    ? 'entry'
+    : ((normalizedRaw === 'secondary' || normalizedRaw === 'settings' || normalizedRaw === 'history') ? 'settings' : 'dash');
 
-      if (normalized === 'entry' && !isRecorderAuthorized()) {
-        activateTabDomOnly('dash');
-        openLoginModal('entry');
-        return;
-      }
+  if (normalized === 'entry') {
+    const catToUse = (targetCat && /^[1-7]$/.test(String(targetCat).trim()))
+      ? String(targetCat).trim()
+      : (el.categorySelect.value || '1');
+    el.categorySelect.value = catToUse;
+    populateAccountSelect(Number(catToUse));
+    renderCategoryCards();
+    updatePreview();
+  }
 
-      activateTabDomOnly(normalized);
-    }
+  if (normalized === 'entry' && !isRecorderAuthorized()) {
+    activateTabDomOnly('dash');
+    openLoginModal('entry');
+    return;
+  }
+
+  activateTabDomOnly(normalized);
+}
 
     tabDashBtn.addEventListener('click', () => switchTab('dash'));
     tabMainBtn.addEventListener('click', () => switchTab('entry'));
@@ -3878,45 +3941,71 @@
       await sendPayload(payloadObj, options);
     });
 
-    async function initLiffAndNavigation() {
-      const params = new URLSearchParams(window.location.search);
-      let targetTab = params.get('tab') || 'dash';
-      let targetCat = params.get('cat');
+    function extractNavParamsFromLocation_() {
+  const currentUrl = new URL(window.location.href);
+  const directParams = currentUrl.searchParams;
 
-      try {
-        if (window.liff && typeof liff.init === 'function') {
-          await liff.init({ liffId: '2013019908-8MLurmTy' });
-          const rawLiffState = params.get('liff.state');
-          if (rawLiffState) {
-            const decoded = decodeURIComponent(rawLiffState);
-            const qIndex = decoded.indexOf('?');
-            const stateParams = new URLSearchParams(qIndex >= 0 ? decoded.slice(qIndex) : decoded);
-            if (stateParams.get('tab')) targetTab = stateParams.get('tab');
-            if (stateParams.get('cat')) targetCat = stateParams.get('cat');
-          }
-        }
-      } catch (_) {}
+  let tab = directParams.get('tab');
+  let cat = directParams.get('cat');
 
-      if (targetCat && /^[1-7]$/.test(String(targetCat).trim())) {
-        el.categorySelect.value = String(targetCat).trim();
-        populateAccountSelect(Number(targetCat));
-        renderCategoryCards();
-        updatePreview();
-      }
+  // กรณีเปิดผ่าน LIFF ที่แนบ query ไว้ใน liff.state หรือใน href
+  const rawState = directParams.get('liff.state');
+  if (rawState) {
+    try {
+      const decodedState = decodeURIComponent(rawState);
+      const qIdx = decodedState.indexOf('?');
+      const queryStr = qIdx >= 0
+        ? decodedState.slice(qIdx + 1)
+        : decodedState.replace(/^\/+/, '');
+      const stateParams = new URLSearchParams(queryStr);
+      if (stateParams.get('tab')) tab = stateParams.get('tab');
+      if (stateParams.get('cat')) cat = stateParams.get('cat');
+    } catch (_) {}
+  }
 
-      if (targetTab === 'entry' || targetTab === 'main' || targetTab === 'record') {
-        if (isRecorderAuthorized()) {
-          activateTabDomOnly('entry');
-        } else {
-          activateTabDomOnly('dash');
-          openLoginModal('entry');
-        }
-      } else if (targetTab === 'settings' || targetTab === 'secondary' || targetTab === 'history') {
-        activateTabDomOnly('settings');
-      } else {
-        activateTabDomOnly('dash');
-      }
+  // กรณีมี ?tab= หรือ ?cat= ซ่อนอยู่ใน URL string โดยตรง
+  if (!tab) {
+    const mTab = window.location.href.match(/[?&]tab=([a-zA-Z0-9_-]+)/);
+    if (mTab) tab = mTab[1];
+  }
+  if (!cat) {
+    const mCat = window.location.href.match(/[?&]cat=([1-7])\b/);
+    if (mCat) cat = mCat[1];
+  }
+
+  return {
+    tab: (tab || 'dash').toLowerCase(),
+    cat: (cat && /^[1-7]$/.test(String(cat).trim())) ? String(cat).trim() : '1'
+  };
+}
+
+async function initLiffAndNavigation() {
+  try {
+    if (window.liff && typeof liff.init === 'function') {
+      await liff.init({ liffId: '2013019908-8MLurmTy' });
     }
+  } catch (_) {}
+
+  const { tab: targetTab, cat: targetCat } = extractNavParamsFromLocation_();
+
+  if (targetTab === 'entry' || targetTab === 'main' || targetTab === 'record') {
+    el.categorySelect.value = targetCat;
+    populateAccountSelect(Number(targetCat));
+    renderCategoryCards();
+    updatePreview();
+
+    if (isRecorderAuthorized()) {
+      activateTabDomOnly('entry');
+    } else {
+      activateTabDomOnly('dash');
+      openLoginModal('entry', targetCat);
+    }
+  } else if (targetTab === 'settings' || targetTab === 'secondary' || targetTab === 'history') {
+    activateTabDomOnly('settings');
+  } else {
+    activateTabDomOnly('dash');
+  }
+}
 
     loadCfg();
     applyKpiScaleVisuals();
