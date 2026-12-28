@@ -1886,6 +1886,11 @@
     }
 
     let categoriesState = loadCategoriesState();
+    let departmentsState = {
+      OPR: { code: 'OPR', name: 'แผนกปฏิบัติการ', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 },
+      CS:  { code: 'CS',  name: 'แผนกบริการลูกค้า', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 },
+      FIN: { code: 'FIN', name: 'แผนกบัญชีและพลังงาน', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 }
+    };
     let formUndoStack = [];
     let formRedoStack = [];
     let currentFormSnapshot = null;
@@ -3059,6 +3064,11 @@
       }
 
       const prevUser = userSel.value || 'ALL';
+      const deptEntries = [
+        { value: 'DEPT:OPR', label: `🏢 แผนกปฏิบัติการ (OPR)` },
+        { value: 'DEPT:CS',  label: `🏢 แผนกบริการลูกค้า (CS)` },
+        { value: 'DEPT:FIN', label: `🏢 แผนกบัญชีและพลังงาน (FIN)` }
+      ];
       const histList = loadHistory();
       const userSet = new Set();
       histList.forEach(h => {
@@ -3070,8 +3080,15 @@
       }
       const users = Array.from(userSet);
       userSel.innerHTML =
-        '<option value="ALL">ทุกผู้บันทึก (ทั้งหมด)</option>' +
-        users.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+        '<option value="ALL">ทุกผู้บันทึก / ทุกแผนก (ทั้งหมด)</option>' +
+        '<optgroup label="รายแผนก (KPI ระดับแผนก)">' +
+        deptEntries.map(d => `<option value="${d.value}">${escapeHtml(d.label)}</option>`).join('') +
+        '</optgroup>' +
+        (users.length
+          ? '<optgroup label="รายผู้บันทึก (username)">' +
+            users.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('') +
+            '</optgroup>'
+          : '');
       if ([...userSel.options].some(o => o.value === prevUser)) {
         userSel.value = prevUser;
       } else {
@@ -3147,7 +3164,24 @@
         summaryExtra = 'ครบทั้ง 7 หมวด (55 บัญชี)';
       }
 
-      if (selectedUser !== 'ALL') {
+      if (selectedUser && selectedUser.startsWith('DEPT:')) {
+        const deptCode = selectedUser.replace('DEPT:', '').trim();
+        const deptInfo = (departmentsState && departmentsState[deptCode]) || null;
+        const deptDefaultNames = {
+          OPR: 'แผนกปฏิบัติการ',
+          CS: 'แผนกบริการลูกค้า',
+          FIN: 'แผนกบัญชีและพลังงาน'
+        };
+        const deptName = (deptInfo && deptInfo.name) || deptDefaultNames[deptCode] || deptCode;
+        budget = normalizeNumber(deptInfo && deptInfo.budget, 0);
+        spend = normalizeNumber(deptInfo && deptInfo.spend, 0);
+        budgetLabel = `งบสะสม ${deptCode}`;
+        spendLabel = `ยอดใช้ไปสะสม ${deptCode}`;
+        titleText = `🏢 KPI แผนก${deptName} (${deptCode})`;
+        const accCnt = deptInfo && deptInfo.accountsCount ? ` • ${deptInfo.accountsCount} บัญชี` : '';
+        const overCnt = deptInfo && deptInfo.overCount ? ` • เกินงบ ${deptInfo.overCount} บัญชี` : '';
+        summaryExtra = `ระดับแผนก ${deptCode}${accCnt}${overCnt}`;
+      } else if (selectedUser !== 'ALL') {
         const histList = loadHistory().filter(h => !h.isUndoEntry && String(h.recorder || '').trim() === selectedUser);
         const matchedHist = histList.filter(h => {
           if (selectedAcc !== 'ALL') return String(h.accountCode || '').trim() === selectedAcc;
@@ -3785,6 +3819,12 @@
         const text = await res.text();
         const data = JSON.parse(text);
         if (data.status === 'success' && data.accounts) {
+          if (data.departments && typeof data.departments === 'object') {
+            departmentsState = {
+              ...departmentsState,
+              ...data.departments
+            };
+          }
           const liveMap = data.accounts;
           categoriesState.forEach(cat => {
             cat.accounts.forEach(acc => {
