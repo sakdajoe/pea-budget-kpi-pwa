@@ -1887,9 +1887,10 @@
 
     let categoriesState = loadCategoriesState();
     let departmentsState = {
-      OPR: { code: 'OPR', name: 'แผนกปฏิบัติการ', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 },
+      OPR: { code: 'OPR', name: 'แผนกปฏิบัติการระบบไฟฟ้า', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 },
       CS:  { code: 'CS',  name: 'แผนกบริการลูกค้า', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 },
-      FIN: { code: 'FIN', name: 'แผนกบัญชีและพลังงาน', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 }
+      FIN: { code: 'FIN', name: 'แผนกบัญชีและการเงิน', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 },
+      OFC: { code: 'OFC', name: 'ประจำการไฟฟ้า', budget: 0, spend: 0, accountsCount: 0, overCount: 0, pct: 0, kpiLevel: 5, kpiScore: 5.0 }
     };
     let formUndoStack = [];
     let formRedoStack = [];
@@ -3065,9 +3066,10 @@
 
       const prevUser = userSel.value || 'ALL';
       const deptEntries = [
-        { value: 'DEPT:OPR', label: `🏢 แผนกปฏิบัติการ (OPR)` },
+        { value: 'DEPT:OPR', label: `🏢 แผนกปฏิบัติการระบบไฟฟ้า (OPR)` },
         { value: 'DEPT:CS',  label: `🏢 แผนกบริการลูกค้า (CS)` },
-        { value: 'DEPT:FIN', label: `🏢 แผนกบัญชีและพลังงาน (FIN)` }
+        { value: 'DEPT:FIN', label: `🏢 แผนกบัญชีและการเงิน (FIN)` },
+        { value: 'DEPT:OFC', label: `🏢 ประจำการไฟฟ้า (OFC)` }
       ];
       const histList = loadHistory();
       const userSet = new Set();
@@ -3168,16 +3170,17 @@
         const deptCode = selectedUser.replace('DEPT:', '').trim();
         const deptInfo = (departmentsState && departmentsState[deptCode]) || null;
         const deptDefaultNames = {
-          OPR: 'แผนกปฏิบัติการ',
+          OPR: 'แผนกปฏิบัติการระบบไฟฟ้า',
           CS: 'แผนกบริการลูกค้า',
-          FIN: 'แผนกบัญชีและพลังงาน'
+          FIN: 'แผนกบัญชีและการเงิน',
+          OFC: 'ประจำการไฟฟ้า'
         };
         const deptName = (deptInfo && deptInfo.name) || deptDefaultNames[deptCode] || deptCode;
         budget = normalizeNumber(deptInfo && deptInfo.budget, 0);
         spend = normalizeNumber(deptInfo && deptInfo.spend, 0);
         budgetLabel = `งบสะสม ${deptCode}`;
         spendLabel = `ยอดใช้ไปสะสม ${deptCode}`;
-        titleText = `🏢 KPI แผนก${deptName} (${deptCode})`;
+        titleText = deptCode === 'OFC' ? `🏢 KPI ${deptName} (${deptCode})` : `🏢 KPI ${deptName} (${deptCode})`;
         const accCnt = deptInfo && deptInfo.accountsCount ? ` • ${deptInfo.accountsCount} บัญชี` : '';
         const overCnt = deptInfo && deptInfo.overCount ? ` • เกินงบ ${deptInfo.overCount} บัญชี` : '';
         summaryExtra = `ระดับแผนก ${deptCode}${accCnt}${overCnt}`;
